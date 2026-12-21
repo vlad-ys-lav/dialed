@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F6F7F5">
+<meta name="theme-color" content="#EEF1F3">
 <title>Dialed</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="Dialed: Espresso-Tagebuch für Lelit Mara X V2 und DF54: Shot-Protokoll, Auswertung mit Shot-Streifen und Extraktions-Chart, Simulator mit Reglern (Mahlgrad, Input, Output, Temperatur, Shot-Nummer, Röstalter) auf Basis eines lernenden Modells, Bohnen-Datenbank und Geschmacksprofil mit Empfehlungen.">
+<meta name="description" content="Dialed: Espresso-Tagebuch für Lelit Mara X V2 und DF54 mit Auswertung, Simulator und Geschmacksprofil.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
@@ -18,322 +18,342 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
 <style>
 :root{
-  --paper:#F6F7F5; --sheet:#FFFFFF; --grid:#DCE6EA; --grid2:#C3D3DA;
-  --ink:#1C2B3A; --ink2:#5A6B78; --ink3:#8A98A3; --pen:#2F5C8A; --pen-soft:#E3ECF5;
-  --red:#C8322B; --ok:#3E7D4F; --sour:#B59A1E; --bitter:#9B4A3A;
+  --bg:#EEF1F3; --surface:#FFFFFF; --sunk:#E3E8EC; --line:#D3DAE0;
+  --ink:#14202B; --ink2:#55636F; --ink3:#8B97A1;
+  --pri:#2B59C3; --pri-soft:#E4EBFA; --needle:#E03A2F; --target:#2E9E6A; --sour:#D9A91C; --bitter:#8C4A3C;
   --cond:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,sans-serif;
+  --nav:64px; --safe:env(safe-area-inset-bottom,0px);
 }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-body{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(var(--nav) + var(--safe))}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 
-header.plate{max-width:1180px;margin:0 auto;padding:22px 20px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
-header.plate h1{font:700 2.4rem/1 var(--cond);margin:0;letter-spacing:-.01em}
-header.plate .spec{color:var(--ink2);font-size:.92rem}
-header.plate .sync{margin-left:auto;font-size:.82rem;color:var(--ink3)}
-header.plate .sync.warn{color:var(--red)}
-nav.tabs{max-width:1180px;margin:10px auto 0;padding:0 20px;display:flex;gap:2px;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:none}
-nav.tabs button{background:none;border:0;padding:10px 14px 8px;font:600 1.2rem var(--cond);color:var(--ink3);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
-nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pen)}
-main{max-width:1180px;margin:0 auto;padding:20px 20px 60px}
+/* top bar */
+.appbar{position:sticky;top:0;z-index:20;background:rgba(238,241,243,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.appbar-in{max-width:760px;margin:0 auto;padding:12px 18px 10px;display:flex;align-items:center;gap:12px}
+.appbar h1{margin:0;font:700 1.75rem/1 var(--cond);letter-spacing:-.01em}
+.appbar .sync{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink2)}
+.appbar .sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--target)}
+.appbar .sync.warn{color:var(--needle)} .appbar .sync.warn::before{background:var(--needle)}
+
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:var(--safe)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--nav)}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 .78rem var(--body);color:var(--ink2);cursor:pointer}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button .pill{display:grid;place-items:center;width:56px;height:30px;border-radius:15px}
+nav.tabs button[aria-selected=true]{color:var(--ink)}
+nav.tabs button[aria-selected=true] .pill{background:var(--pri-soft);color:var(--pri)}
+
+main{max-width:760px;margin:0 auto;padding:6px 16px 24px}
 .view[hidden]{display:none}
-.split{display:grid;gap:20px}
-@media(min-width:960px){.split{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}.stick{position:sticky;top:16px}}
-.sheet{background:var(--sheet);border:1px solid var(--grid2);padding:18px}
-.stack>*+*{margin-top:20px}
-h2{font:700 1.5rem/1.15 var(--cond);margin:0 0 4px}
-h3{font:600 1.2rem/1.2 var(--cond);margin:0 0 6px}
-.lead{color:var(--ink2);font-size:.92rem;margin:0 0 14px}
-.muted{color:var(--ink3)} .foot{font-size:.82rem;color:var(--ink3);margin:10px 0 0}
+.title{font:700 2rem/1.05 var(--cond);margin:8px 2px 14px}
+.group{margin:0 0 22px}
+.group>h2{display:flex;align-items:center;gap:10px;font:600 1.15rem var(--cond);margin:0 2px 8px;color:var(--ink)}
+.group>h2 .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:600 .85rem var(--cond)}
+.group>h2 .act{margin-left:auto}
+.panel{background:var(--surface);border-radius:20px;padding:14px}
+.lead{color:var(--ink2);font-size:.92rem;margin:0 0 12px}
+.muted{color:var(--ink3)} .foot{font-size:.82rem;color:var(--ink3);margin:10px 2px 0}
+.linkbtn{background:none;border:0;color:var(--pri);font:600 .95rem var(--body);cursor:pointer;padding:6px 4px}
 
-/* form */
-fieldset{border:0;margin:0 0 16px;padding:0}
-legend{display:flex;align-items:baseline;gap:10px;font:600 1.2rem var(--cond);padding:0;margin-bottom:4px;width:100%;border-bottom:1px solid var(--ink)}
-legend .n{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border:1.5px solid var(--ink);border-radius:50%;font-size:.85rem;transform:translateY(-2px)}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
+/* fields */
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fields .w2{grid-column:1/-1}
-.f{display:flex;flex-direction:column;padding-top:8px}
-.f label,.flabel{font-size:.82rem;color:var(--ink2);line-height:1.2}
-.f .u{position:relative}
-.f input,.f select,.f textarea{width:100%;background:transparent;border:0;border-bottom:1.5px solid var(--grid2);padding:4px 34px 4px 0;font:500 1.5rem var(--cond);color:var(--pen);border-radius:0;-webkit-appearance:none;appearance:none}
-.f select{padding-right:20px;font-size:1.2rem}
-.f textarea{font:400 1rem var(--body);min-height:44px;resize:vertical;padding-right:0}
-.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-bottom-color:var(--pen);background:var(--pen-soft)}
-.f .unit{position:absolute;right:2px;bottom:8px;font-size:.85rem;color:var(--ink3);pointer-events:none}
-.f .hint{font-size:.78rem;color:var(--ink3);min-height:1.1em}
-.seg,.scale{display:flex;border:1.5px solid var(--grid2);margin-top:4px}
+.f{display:flex;flex-direction:column;background:var(--sunk);border-radius:14px;padding:8px 12px 6px;min-width:0}
+.f.plain{background:none;padding:0}
+.f label,.flabel{font-size:.78rem;color:var(--ink2);line-height:1.2}
+.f .u{position:relative;display:flex;align-items:center;gap:6px}
+.f input,.f select,.f textarea{width:100%;min-width:0;background:transparent;border:0;padding:2px 0;font:600 1.6rem/1.2 var(--cond);color:var(--ink);-webkit-appearance:none;appearance:none;border-radius:0}
+.f select{font-size:1.3rem}
+.f textarea{font:400 1rem var(--body);min-height:48px;resize:vertical}
+.f input::placeholder,.f textarea::placeholder{color:var(--ink3);font-weight:400}
+.f:focus-within{box-shadow:inset 0 0 0 2px var(--pri)}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none}
+.f .unit{font-size:.9rem;color:var(--ink3);white-space:nowrap}
+.f .hint{font-size:.74rem;color:var(--ink3);min-height:1em}
+.step{flex:0 0 36px;height:36px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);font:600 1.3rem/1 var(--body);cursor:pointer;display:grid;place-items:center}
+.step:active{background:var(--pri-soft)}
+.seg,.scale{display:flex;gap:4px;margin-top:6px;background:var(--sunk);border-radius:14px;padding:4px}
 .scale{display:grid;grid-template-columns:repeat(5,1fr)}
-.seg button,.scale button{flex:1;background:none;border:0;border-right:1.5px solid var(--grid2);padding:7px 4px;font:500 1.1rem var(--cond);color:var(--ink2);cursor:pointer;line-height:1.15}
-.seg button:last-child,.scale button:last-child{border-right:0}
-.seg button[aria-pressed=true],.scale button[aria-pressed=true]{background:var(--pen);color:#fff}
-.scale-l{display:flex;justify-content:space-between;font-size:.75rem;color:var(--ink3)}
-.summary{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0 4px}
-.summary p{margin:0;font:500 1.15rem/1.3 var(--cond);color:var(--pen)}
-.linkbtn{background:none;border:0;color:var(--pen);text-decoration:underline;cursor:pointer;padding:4px 0;font-size:.95rem;white-space:nowrap}
-.alert{border-left:4px solid var(--red);background:#FBEDEC;padding:8px 12px;font-size:.92rem;margin:0 0 12px}
-.savebar{position:sticky;bottom:0;background:#fff;border-top:1.5px solid var(--ink);margin:0 -18px -18px;padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:5}
-.savebar .live{display:flex;gap:14px;font-size:.8rem;color:var(--ink2);flex:1;flex-wrap:wrap}
-.savebar .live b{display:block;font:600 1.25rem/1 var(--cond);color:var(--ink)}
-.btn{background:var(--ink);color:#fff;border:0;padding:12px 18px;font:600 1.15rem var(--cond);cursor:pointer}
-.btn.sec{background:none;color:var(--ink);border:1.5px solid var(--ink)}
-.btn.small{padding:6px 12px;font-size:1rem}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
+.seg button,.scale button{flex:1;background:none;border:0;border-radius:10px;min-height:42px;padding:4px;font:600 1.1rem/1.1 var(--cond);color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true],.scale button[aria-pressed=true]{background:var(--surface);color:var(--pri);box-shadow:0 0 0 1.5px var(--pri)}
+.scale-l{display:flex;justify-content:space-between;font-size:.74rem;color:var(--ink3);margin-top:4px;padding:0 4px}
+.field-block{margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--surface);border-radius:999px;padding:6px 12px;font:600 1.02rem var(--cond);color:var(--ink)}
+.chip.miss{color:var(--needle)}
+.alert{border-radius:14px;background:#FCE9E7;color:#8F231B;padding:10px 12px;font-size:.92rem;margin:0 0 14px}
+.savebar{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe));z-index:25;background:var(--surface);border-top:1px solid var(--line)}
+.savebar .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.savebar .live{display:flex;gap:16px;font-size:.74rem;color:var(--ink2);flex:1;min-width:0}
+.savebar .live b{display:block;font:600 1.3rem/1 var(--cond);color:var(--ink)}
+#v-shot{padding-bottom:76px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:999px;padding:12px 22px;font:600 1.1rem var(--cond);cursor:pointer;white-space:nowrap}
+.btn.sec{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.small{padding:8px 14px;font-size:1rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
 
-/* evaluation hero */
-.hero .when{font-size:.9rem;color:var(--ink2)}
-.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:0;border-top:1.5px solid var(--ink);margin:12px 0 0}
-.readouts div{padding:8px 10px 6px 0}
-.readouts span{display:block;font-size:.78rem;color:var(--ink2)}
-.readouts b{font:600 2.1rem/1 var(--cond)}
-.readouts small{font:500 1rem var(--cond);color:var(--ink3);margin-left:2px}
-.readouts .warn b{color:var(--red)}
-.strip{display:block;width:100%;margin:14px 0 6px}
-.advice{border-left:6px solid var(--pen);padding:4px 0 4px 14px;margin-top:16px}
-.advice .main{font:700 1.8rem/1.1 var(--cond);margin:0 0 6px}
+/* dial hero */
+.dialcard{background:var(--ink);color:#fff;border-radius:28px;padding:18px 18px 16px}
+.dialcard .when{font-size:.86rem;color:#AAB6C1}
+.dial{display:block;width:100%;max-width:420px;margin:4px auto 0}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.readouts div{background:rgba(255,255,255,.06);border-radius:14px;padding:8px 10px}
+.readouts span{display:block;font-size:.72rem;color:#AAB6C1}
+.readouts b{font:600 1.45rem/1.1 var(--cond)}
+.readouts small{font:500 .85rem var(--cond);color:#AAB6C1;margin-left:2px}
+.readouts .warn b{color:#FF8A80}
+.strip{display:block;width:100%;margin:12px 0 0}
+.advice{background:var(--surface);border-radius:20px;padding:14px 16px;margin-top:12px}
+.advice .flabel{color:var(--pri);font-weight:600}
+.advice .main{font:700 1.7rem/1.1 var(--cond);margin:2px 0 6px}
 .advice p{margin:0 0 6px}
-.advice ul{margin:6px 0 0;padding-left:18px;color:var(--ink2);font-size:.93rem}
+.advice ul{margin:6px 0 0;padding-left:18px;color:var(--ink2);font-size:.92rem}
 
 /* chart */
-.chartbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px}
-.chartbar label{font-size:.85rem;color:var(--ink2)}
-.chartbar select{border:1.5px solid var(--grid2);background:#fff;padding:5px 8px;font:500 1rem var(--cond);color:var(--pen)}
-canvas{display:block;width:100%;touch-action:manipulation}
+.chartbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.chartbar select{border:0;background:var(--sunk);border-radius:999px;padding:8px 14px;font:600 1rem var(--cond);color:var(--ink);-webkit-appearance:none;appearance:none}
+canvas{display:block;width:100%;touch-action:manipulation;border-radius:12px}
 #chart{cursor:crosshair}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--ink2);margin-top:8px;align-items:center}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.legend .ramp{width:110px;height:10px;display:inline-block;vertical-align:-1px;margin:0 6px}
-.pick{margin-top:10px;border-top:1px solid var(--grid2);padding-top:10px;font-size:.92rem}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--ink2);margin-top:8px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend .ramp{width:90px;height:8px;border-radius:4px;display:inline-block;vertical-align:-1px;margin:0 6px}
+.pick{font-size:.88rem;color:var(--ink3);margin-top:6px}
 
 /* table */
-.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{padding:6px 8px;border-bottom:1px solid var(--grid2);text-align:right;white-space:nowrap}
-th{font:600 .88rem var(--cond);color:var(--ink2);border-bottom:1.5px solid var(--ink)}
-td.l,th.l{text-align:left} td.num{font:500 1.05rem var(--cond)}
-tr.hit td{background:var(--pen-soft)}
-.rowbtn{background:none;border:0;color:var(--ink3);cursor:pointer;padding:2px 6px;font-size:.95rem}
-.rowbtn:hover{color:var(--red)} .rowbtn.edit:hover{color:var(--pen)}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font:600 .85rem var(--cond);color:var(--ink2)}
+td.l,th.l{text-align:left} td.num{font:600 1.02rem var(--cond)}
+tr.hit td{background:var(--pri-soft)}
+.rowbtn{background:none;border:0;color:var(--ink3);cursor:pointer;padding:6px 8px;font-size:1rem}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font:600 1.15rem var(--cond);padding:4px 2px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"+";font:400 1.5rem var(--body);color:var(--pri)}
+details.more[open]>summary::after{content:"–"}
 
 /* simulator */
-.slider{padding:10px 0 6px;border-bottom:1px solid var(--grid)}
+.simhead{position:sticky;top:56px;z-index:10;margin:0 -16px 14px;padding:0 16px 4px;background:linear-gradient(var(--bg) 85%,rgba(238,241,243,0))}
+.simhead .dialcard{padding:10px 12px}
+.simhead .dial{max-width:250px}
+.simhead .readouts div{padding:5px 8px}
+.simhead .readouts b{font-size:1.3rem}
+#prepFields{margin-top:4px}
+.slider{background:var(--surface);border-radius:16px;padding:10px 14px 8px;margin-bottom:8px}
 .slider .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.slider .top label{font-size:.88rem;color:var(--ink2)}
-.slider output{font:600 1.6rem/1 var(--cond);color:var(--pen)}
-.slider output small{font-size:.95rem;color:var(--ink3);margin-left:2px}
-.slider .delta{font-size:.78rem;color:var(--ink3);min-height:1.1em}
-input[type=range]{width:100%;margin:6px 0 0;-webkit-appearance:none;appearance:none;background:transparent;height:28px}
-input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--grid2)}
-input[type=range]::-moz-range-track{height:4px;background:var(--grid2)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--pen);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--pen);margin-top:-9px}
-input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--pen);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--pen)}
-.tasteBar{position:relative;height:30px;margin:6px 0 2px;background:linear-gradient(90deg,#EFE6B3,#E7EFE4 40%,#E7EFE4 60%,#EFD2CB)}
-.tasteBar .range{position:absolute;top:8px;height:14px;background:rgba(47,92,138,.25)}
-.tasteBar .mark{position:absolute;top:2px;width:3px;height:26px;background:var(--pen);transform:translateX(-1px)}
-.effects{width:100%;font-size:.88rem}
-.effects td,.effects th{text-align:right;padding:5px 6px}
-.effects td.l,.effects th.l{text-align:left}
-.share{display:inline-block;height:8px;background:var(--pen);vertical-align:middle;margin-right:6px}
-.share.prior{background:var(--grid2)}
-.note-claude{border:1.5px dashed var(--pen);padding:10px 12px;font-size:.92rem;background:#fff}
+.slider .top label{font-size:.86rem;color:var(--ink2)}
+.slider output{font:600 1.5rem/1 var(--cond)}
+.slider output small{font-size:.9rem;color:var(--ink3);margin-left:2px}
+.slider .delta{font-size:.74rem;color:var(--ink3);min-height:1em}
+.slider .delta.chg{color:var(--pri);font-weight:600}
+input[type=range]{width:100%;margin:8px 0 2px;-webkit-appearance:none;appearance:none;background:transparent;height:30px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--sunk)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--sunk)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--pri);border:4px solid #fff;box-shadow:0 1px 4px rgba(20,32,43,.3);margin-top:-10px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--pri);border:4px solid #fff;box-shadow:0 1px 4px rgba(20,32,43,.3)}
+.effects td,.effects th{padding:6px 5px}
+.share{display:inline-block;height:6px;border-radius:3px;background:var(--pri);vertical-align:middle}
+.share.prior{background:var(--sunk);margin-right:6px}
+.note-claude{background:var(--pri-soft);border-radius:16px;padding:12px 14px;font-size:.92rem;margin-top:12px}
 .note-claude b{font:600 1.05rem var(--cond)}
 
-/* beans & profile */
-.beans{display:grid;gap:14px}
-@media(min-width:760px){.beans{grid-template-columns:1fr 1fr}}
-.bean{border:1px solid var(--grid2);background:#fff;padding:12px 14px}
-.bean h3{margin:0}
+/* beans */
+.beans{display:grid;gap:10px}
+.bean{background:var(--surface);border-radius:20px;padding:14px 16px}
+.bean h3{margin:0;font:700 1.35rem/1.1 var(--cond)}
 .bean .sub{font-size:.88rem;color:var(--ink2)}
-.bean dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0 0;font-size:.9rem}
+.bean dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:10px 0 0;font-size:.9rem}
 .bean dt{color:var(--ink2)} .bean dd{margin:0}
-.bean a{color:var(--pen)}
-.stars{font:600 1.2rem var(--cond);color:var(--pen)}
-.bars{display:grid;grid-template-columns:minmax(90px,auto) 1fr 40px;gap:6px 10px;align-items:center;font-size:.92rem;margin:6px 0 14px}
-.bars .bar{height:12px;background:var(--grid)}
-.bars .bar i{display:block;height:100%;background:var(--pen)}
+.bean a{color:var(--pri)}
+.score{display:inline-block;margin-top:6px;background:var(--pri-soft);color:var(--pri);border-radius:999px;padding:2px 10px;font:600 1rem var(--cond)}
+.bars{display:grid;grid-template-columns:minmax(80px,auto) 1fr 34px;gap:8px 10px;align-items:center;font-size:.9rem;margin:6px 0 16px}
+.bars .bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.bars .bar i{display:block;height:100%;background:var(--pri)}
 .bars b{font:600 1.05rem var(--cond);text-align:right}
-.empty{padding:14px 0;color:var(--ink2)}
-details.more summary{cursor:pointer;color:var(--pen);font-size:.92rem;padding:6px 0}
-.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;font-size:.95rem;z-index:50}
+.profile h3{font:600 1.05rem var(--cond);margin:0;color:var(--ink2)}
+.empty{padding:10px 2px;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--safe) + 80px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:.95rem;z-index:50;white-space:nowrap}
 .toast[hidden]{display:none}
-@media(max-width:520px){header.plate h1{font-size:2rem}.sheet{padding:14px}.savebar{margin:0 -14px -14px;padding:10px 14px}.readouts b{font-size:1.8rem}}
+@media(min-width:700px){.readouts{gap:8px}.title{font-size:2.3rem}}
+@media(max-width:380px){.readouts{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<header class="plate">
-  <h1>Dialed</h1>
-  <div class="spec">Espresso-Tagebuch für Lelit Mara X V2 und DF54</div>
-  <div class="sync" id="sync">Verbinde Datenbank …</div>
-</header>
-<nav class="tabs" role="tablist">
-  <button role="tab" aria-selected="true" data-v="shot">Eintragen</button>
-  <button role="tab" aria-selected="false" data-v="eval">Auswertung</button>
-  <button role="tab" aria-selected="false" data-v="sim">Simulator</button>
-  <button role="tab" aria-selected="false" data-v="beans">Bohnen</button>
-</nav>
+<header class="appbar"><div class="appbar-in"><h1>Dialed</h1><div class="sync" id="sync">Lade …</div></div></header>
 
 <main>
 <!-- ================= EINTRAGEN ================= -->
 <section class="view" id="v-shot">
- <form class="sheet" id="form" autocomplete="off" novalidate style="max-width:640px;margin:0 auto">
-  <h2 id="formTitle">Neuer Shot</h2>
+ <form id="form" autocomplete="off" novalidate>
+  <div class="title" id="formTitle">Neuer Shot</div>
   <div id="heatAlert"></div>
 
-  <fieldset>
-   <legend><span class="n">1</span>Vor dem Shot</legend>
-   <div class="summary" id="prepSummary"><p id="prepText"></p><button type="button" class="linkbtn" id="prepToggle">Ändern</button></div>
+  <div class="group">
+   <h2><span class="n">1</span>Vor dem Shot<button type="button" class="linkbtn act" id="prepToggle">Ändern</button></h2>
+   <div class="chips" id="prepSummary"></div>
    <div class="fields" id="prepFields" hidden>
     <div class="f w2"><label for="date">Datum und Uhrzeit</label><div class="u"><input id="date" type="datetime-local"></div></div>
-    <div class="f"><label for="shotNo">Shot des Morgens</label><div class="u"><input id="shotNo" type="number" min="1" step="1" inputmode="numeric"></div><span class="hint" id="gapHint"></span></div>
-    <div class="f"><label for="bean">Bohne</label><div class="u"><select id="bean"></select></div><span class="hint" id="beanHint"></span></div>
+    <div class="f w2"><label for="bean">Bohne</label><div class="u"><select id="bean"></select></div><span class="hint" id="beanHint"></span></div>
     <div class="f"><label for="onSince">Maschine an seit</label><div class="u"><input id="onSince" type="time"></div><span class="hint" id="heatHint"></span></div>
-    <div class="f"><span class="flabel">Maschine war aus?</span><div class="seg" id="reheated"><button type="button" data-v="nein">nein</button><button type="button" data-v="ja">ja</button></div></div>
-    <div class="f"><span class="flabel">Temperatur-Stufe</span><div class="seg" id="tempLevel"><button type="button" data-v="0">0</button><button type="button" data-v="I">I</button><button type="button" data-v="II">II</button></div></div>
-    <div class="f"><label for="grind">Mahlgrad DF54</label><div class="u"><input id="grind" type="number" step="0.5" inputmode="decimal"></div><span class="hint" id="grindHint"></span></div>
-    <div class="f"><label for="dose">Input</label><div class="u"><input id="dose" type="number" step="0.1" inputmode="decimal"><span class="unit">g</span></div></div>
+    <div class="f"><label for="shotNo">Shot des Morgens</label><div class="u"><input id="shotNo" type="number" min="1" step="1" inputmode="numeric"></div><span class="hint" id="gapHint"></span></div>
+    <div class="f"><label for="grind">Mahlgrad DF54</label><div class="u"><button type="button" class="step" data-step="grind" data-d="-0.5" aria-label="Feiner">−</button><input id="grind" type="number" step="0.5" inputmode="decimal" style="text-align:center"><button type="button" class="step" data-step="grind" data-d="0.5" aria-label="Gröber">+</button></div><span class="hint" id="grindHint"></span></div>
+    <div class="f"><label for="dose">Input in g</label><div class="u"><button type="button" class="step" data-step="dose" data-d="-0.1" aria-label="Weniger">−</button><input id="dose" type="number" step="0.1" inputmode="decimal" style="text-align:center"><button type="button" class="step" data-step="dose" data-d="0.1" aria-label="Mehr">+</button></div></div>
+    <div class="f plain"><span class="flabel">Temperatur-Stufe</span><div class="seg" id="tempLevel"><button type="button" data-v="0">0</button><button type="button" data-v="I">I</button><button type="button" data-v="II">II</button></div></div>
+    <div class="f plain"><span class="flabel">Maschine war aus?</span><div class="seg" id="reheated"><button type="button" data-v="nein">nein</button><button type="button" data-v="ja">ja</button></div></div>
    </div>
-  </fieldset>
+  </div>
 
-  <fieldset>
-   <legend><span class="n">2</span>Während des Shots</legend>
+  <div class="group">
+   <h2><span class="n">2</span>Während des Shots</h2>
    <div class="fields">
-    <div class="f"><label for="firstDrop">Erster Tropfen</label><div class="u"><input id="firstDrop" type="number" step="0.5" inputmode="decimal"><span class="unit">s</span></div></div>
-    <div class="f"><label for="pressure">Druck beim 1. Tropfen</label><div class="u"><input id="pressure" type="number" step="0.5" inputmode="decimal"><span class="unit">bar</span></div></div>
-    <div class="f"><label for="endTime">Shot fertig</label><div class="u"><input id="endTime" type="number" step="0.5" inputmode="decimal"><span class="unit">s</span></div></div>
-    <div class="f"><label for="yield">Output</label><div class="u"><input id="yield" type="number" step="0.1" inputmode="decimal"><span class="unit">g</span></div></div>
-    <div class="f"><label for="maxTemp">Temp. max Brühkopf</label><div class="u"><input id="maxTemp" type="number" step="0.1" inputmode="decimal"><span class="unit">°C</span></div></div>
-    <div class="f"><label for="peakPressure">Druck max (optional)</label><div class="u"><input id="peakPressure" type="number" step="0.5" inputmode="decimal"><span class="unit">bar</span></div></div>
+    <div class="f"><label for="firstDrop">Erster Tropfen</label><div class="u"><input id="firstDrop" type="number" step="0.5" inputmode="decimal" placeholder="–"><span class="unit">s</span></div></div>
+    <div class="f"><label for="pressure">Druck dabei</label><div class="u"><input id="pressure" type="number" step="0.5" inputmode="decimal" placeholder="–"><span class="unit">bar</span></div></div>
+    <div class="f"><label for="endTime">Shot fertig</label><div class="u"><input id="endTime" type="number" step="0.5" inputmode="decimal" placeholder="–"><span class="unit">s</span></div></div>
+    <div class="f"><label for="yield">Output</label><div class="u"><input id="yield" type="number" step="0.1" inputmode="decimal" placeholder="–"><span class="unit">g</span></div></div>
+    <div class="f"><label for="maxTemp">Temp. max Brühkopf</label><div class="u"><input id="maxTemp" type="number" step="0.1" inputmode="decimal" placeholder="–"><span class="unit">°C</span></div></div>
+    <div class="f"><label for="peakPressure">Druck max</label><div class="u"><input id="peakPressure" type="number" step="0.5" inputmode="decimal" placeholder="optional"><span class="unit">bar</span></div></div>
    </div>
-  </fieldset>
+  </div>
 
-  <fieldset>
-   <legend><span class="n">3</span>Nach dem Shot</legend>
-   <div class="fields">
-    <div class="f w2"><span class="flabel">Puck</span><div class="seg" id="puck"><button type="button" data-v="suppe">Wasser steht</button><button type="button" data-v="nass">nass</button><button type="button" data-v="feucht">feucht</button><button type="button" data-v="trocken">trocken</button></div></div>
-    <div class="f w2"><span class="flabel">Sauer oder bitter</span><div class="scale" id="sour"><button type="button" data-v="-2">−2</button><button type="button" data-v="-1">−1</button><button type="button" data-v="0">0</button><button type="button" data-v="1">+1</button><button type="button" data-v="2">+2</button></div><div class="scale-l"><span>sehr sauer</span><span>ausgewogen</span><span>sehr bitter</span></div></div>
-    <div class="f"><span class="flabel">Süße</span><div class="scale" id="sweet"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
-    <div class="f"><span class="flabel">Körper</span><div class="scale" id="body"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
-    <div class="f w2"><span class="flabel">Gesamt: Würde ich wieder trinken</span><div class="scale" id="score"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="scale-l"><span>nein</span><span>ja, genau so</span></div></div>
-    <div class="f w2"><label for="note">Notiz</label><div class="u"><textarea id="note" placeholder="z. B. Channeling, RDT vergessen, neue Tüte"></textarea></div></div>
+  <div class="group">
+   <h2><span class="n">3</span>Nach dem Shot</h2>
+   <div class="f plain"><span class="flabel">Sauer oder bitter</span><div class="scale" id="sour"><button type="button" data-v="-2">−2</button><button type="button" data-v="-1">−1</button><button type="button" data-v="0">0</button><button type="button" data-v="1">+1</button><button type="button" data-v="2">+2</button></div><div class="scale-l"><span>sehr sauer</span><span>ausgewogen</span><span>sehr bitter</span></div></div>
+   <div class="field-block f plain"><span class="flabel">Gesamt: Würde ich wieder trinken</span><div class="scale" id="score"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="scale-l"><span>nein</span><span>genau so</span></div></div>
+   <div class="field-block fields">
+    <div class="f plain"><span class="flabel">Süße</span><div class="scale" id="sweet"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+    <div class="f plain"><span class="flabel">Körper</span><div class="scale" id="body"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
    </div>
-  </fieldset>
+   <div class="field-block f plain"><span class="flabel">Puck</span><div class="seg" id="puck"><button type="button" data-v="suppe">Wasser</button><button type="button" data-v="nass">nass</button><button type="button" data-v="feucht">feucht</button><button type="button" data-v="trocken">trocken</button></div></div>
+   <div class="field-block f"><label for="note">Notiz</label><div class="u"><textarea id="note" placeholder="z. B. Channeling, neue Tüte"></textarea></div></div>
+  </div>
 
-  <div class="savebar">
+  <div class="savebar"><div class="in">
     <div class="live" id="live"></div>
     <button class="btn sec small" type="button" id="cancelEdit" hidden>Abbrechen</button>
     <button class="btn" type="submit" id="saveBtn">Speichern</button>
-  </div>
+  </div></div>
  </form>
 </section>
 
 <!-- ================= AUSWERTUNG ================= -->
 <section class="view" id="v-eval" hidden>
- <div class="split">
-  <div class="stack">
-   <section class="sheet hero" id="hero"></section>
+ <div id="hero"></div>
+ <div class="group" style="margin-top:22px">
+  <h2>Alle Shots im Chart</h2>
+  <div class="panel">
+   <div class="chartbar">
+    <select id="colorBy" aria-label="Punkte einfärben nach">
+     <option value="order">Farbe: Reihenfolge</option><option value="bean">Farbe: Bohne</option><option value="maxTemp">Farbe: Temperatur</option>
+     <option value="grind">Farbe: Mahlgrad</option><option value="shotNo">Farbe: Shot des Morgens</option><option value="flow">Farbe: Fluss</option>
+     <option value="firstDrop">Farbe: Erster Tropfen</option><option value="pressure">Farbe: Druck</option><option value="heat">Farbe: Aufheizzeit</option>
+     <option value="roastDays">Farbe: Röstalter</option><option value="openDays">Farbe: Tage offen</option><option value="score">Farbe: Note</option>
+    </select>
+    <select id="beanFilter" aria-label="Bohne filtern"><option value="">Alle Bohnen</option></select>
+   </div>
+   <canvas id="chart" height="360" aria-label="Chart: Extraktion gegen Stärke"></canvas>
+   <div class="legend" id="legend"></div>
+   <div class="pick" id="pick"></div>
   </div>
-  <div class="stack">
-   <section class="sheet">
-    <h2>Extraktion und Stärke</h2>
-    <div class="chartbar">
-      <label for="colorBy">Einfärben nach</label>
-      <select id="colorBy">
-        <option value="order">Reihenfolge</option><option value="bean">Bohne</option><option value="maxTemp">Temperatur Brühkopf</option>
-        <option value="grind">Mahlgrad</option><option value="shotNo">Shot des Morgens</option><option value="flow">Fluss</option>
-        <option value="firstDrop">Erster Tropfen</option><option value="pressure">Druck beim 1. Tropfen</option><option value="heat">Aufheizzeit</option>
-        <option value="roastDays">Tage seit Röstung</option><option value="openDays">Tage seit Öffnen</option><option value="score">Gesamt-Note</option>
-      </select>
-      <label for="beanFilter">Bohne</label><select id="beanFilter"><option value="">alle</option></select>
-    </div>
-    <canvas id="chart" height="420" aria-label="Chart: Extraktion gegen Stärke, ein Punkt pro Shot"></canvas>
-    <div class="legend" id="legend"></div>
-    <div class="pick" id="pick"></div>
-    <p class="foot">Ohne Refraktometer schätzt die App beide Achsen aus Geschmack, Zeit, Ratio und Körper. Die Lage zeigt eine Tendenz, keinen Messwert.</p>
-   </section>
-  </div>
+  <p class="foot">Beide Achsen sind geschätzt aus Geschmack, Zeit, Ratio und Körper. Ohne Refraktometer zeigt die Lage nur eine Tendenz.</p>
  </div>
- <section class="sheet" style="margin-top:20px">
+ <div class="group">
   <details class="more" id="histDetails"><summary id="histSummary">Alle Shots</summary>
-   <div class="tblwrap"><table id="tbl"></table></div>
-   <div class="actions" style="margin-top:14px">
-    <button class="btn sec small" type="button" id="exp">Daten exportieren</button>
-    <button class="btn sec small" type="button" id="impBtn">Datei importieren</button>
-    <button class="btn sec small" type="button" id="migrate" hidden></button>
-    <input id="imp" type="file" accept="application/json,.json" hidden>
+   <div class="panel" style="margin-top:8px">
+    <div class="tblwrap"><table id="tbl"></table></div>
+    <div class="actions" style="margin-top:12px">
+     <button class="btn sec small" type="button" id="exp">Daten exportieren</button>
+     <button class="btn sec small" type="button" id="impBtn">Datei importieren</button>
+     <button class="btn sec small" type="button" id="migrate" hidden></button>
+     <input id="imp" type="file" accept="application/json,.json" hidden>
+    </div>
    </div>
   </details>
- </section>
+ </div>
 </section>
 
 <!-- ================= SIMULATOR ================= -->
 <section class="view" id="v-sim" hidden>
- <div class="split">
-  <section class="sheet">
-   <h2>Regler</h2>
-   <p class="lead">Start ist dein letzter Shot. Ändere einen Regler und sieh rechts, wo der nächste Shot wahrscheinlich landet.</p>
-   <div class="f"><label for="simBean">Bohne</label><div class="u"><select id="simBean"></select></div></div>
-   <div id="sliders"></div>
-   <div class="actions" style="margin-top:14px"><button class="btn sec small" type="button" id="simReset">Auf letzten Shot zurücksetzen</button><button class="btn sec small" type="button" id="simUse">Als nächsten Shot eintragen</button></div>
-  </section>
-  <div class="stack stick">
-   <section class="sheet">
-    <h2>Vorhersage</h2>
-    <div class="readouts" id="simOut"></div>
-    <svg class="strip" id="simStrip" viewBox="0 0 440 92" role="img" aria-label="Shot-Verlauf der Vorhersage"></svg>
-    <div class="flabel" style="margin-top:6px">Geschmack: wahrscheinlicher Bereich</div>
-    <div class="tasteBar" id="simTaste"></div>
-    <div class="scale-l"><span>sehr sauer</span><span>ausgewogen</span><span>sehr bitter</span></div>
-    <canvas id="simChart" height="360" aria-label="Vorhersage im Extraktions-Chart" style="margin-top:14px"></canvas>
-    <div class="legend"><span><i style="background:#8A98A3"></i>letzter Shot</span><span><i style="background:#C8322B"></i>Vorhersage, Fläche = wahrscheinlicher Bereich</span></div>
-   </section>
-   <section class="sheet">
-    <h2>Was das Modell gelernt hat</h2>
+ <div class="simhead">
+  <div class="dialcard">
+   <svg class="dial" id="simDial" viewBox="0 0 320 178" role="img" aria-label="Vorhersage Geschmack und Zeit"></svg>
+   <div class="readouts" id="simOut"></div>
+  </div>
+ </div>
+ <div class="group">
+  <h2>Regler<button class="linkbtn act" type="button" id="simReset">Zurücksetzen</button></h2>
+  <div class="f" style="margin-bottom:8px"><label for="simBean">Bohne</label><div class="u"><select id="simBean"></select></div></div>
+  <div id="sliders"></div>
+  <button class="btn" type="button" id="simUse" style="width:100%;margin-top:6px">Als nächsten Shot eintragen</button>
+ </div>
+ <div class="group">
+  <h2>Im Chart</h2>
+  <div class="panel">
+   <svg class="strip" id="simStrip" viewBox="0 0 440 92" role="img" aria-label="Zeitleiste der Vorhersage"></svg>
+   <canvas id="simChart" height="320" aria-label="Vorhersage im Chart" style="margin-top:10px"></canvas>
+   <div class="legend"><span><i style="background:#8B97A1"></i>letzter Shot</span><span><i style="background:#E03A2F"></i>Vorhersage mit Streubereich</span></div>
+  </div>
+ </div>
+ <div class="group">
+  <details class="more"><summary>Was das Modell gelernt hat</summary>
+   <div class="panel" style="margin-top:8px">
     <p class="lead" id="modelLead"></p>
     <div class="tblwrap"><table class="effects" id="effects"></table></div>
-    <div id="modelNote" style="margin-top:12px"></div>
-   </section>
-  </div>
+    <div id="modelNote"></div>
+   </div>
+  </details>
  </div>
 </section>
 
 <!-- ================= BOHNEN ================= -->
 <section class="view" id="v-beans" hidden>
- <div class="split">
-  <div class="stack">
-   <section class="sheet">
-    <h2>Dein Geschmacksprofil</h2>
-    <div id="profile"></div>
-   </section>
-   <form class="sheet" id="beanForm" autocomplete="off">
-    <h2 id="beanFormTitle">Neue Bohne</h2>
-    <p class="lead">Schick Claude im Chat den Namen oder einen Link. Claude recherchiert alles und gibt dir eine Datei. Die lädst du hier: <button type="button" class="linkbtn" id="impBtn2">Datei importieren</button></p>
-    <details class="more" id="beanDetails"><summary>Selbst eintragen</summary>
+ <div class="title">Bohnen</div>
+ <div class="group">
+  <div class="panel">
+   <p class="lead" style="margin:0">Schick Claude Name oder Link einer Bohne. Du bekommst eine Datei zurück. <button type="button" class="linkbtn" id="impBtn2">Datei importieren</button></p>
+  </div>
+ </div>
+ <div class="group"><div class="beans" id="beanList"></div></div>
+ <div class="group">
+  <details class="more" id="beanDetails"><summary id="beanFormTitle">Bohne selbst anlegen</summary>
+   <form id="beanForm" autocomplete="off" style="margin-top:8px">
     <div class="fields">
      <div class="f w2"><label for="bName">Name</label><div class="u"><input id="bName" placeholder="z. B. Ethiopia Guji"></div></div>
      <div class="f"><label for="bRoaster">Rösterei</label><div class="u"><input id="bRoaster"></div></div>
      <div class="f"><label for="bLevel">Röstgrad</label><div class="u"><select id="bLevel"><option value="">–</option><option>hell</option><option>mittel-hell</option><option>mittel</option><option>mittel-dunkel</option><option>dunkel</option></select></div></div>
      <div class="f"><label for="bOrigin">Herkunft</label><div class="u"><input id="bOrigin"></div></div>
-     <div class="f"><label for="bProcess">Aufbereitung</label><div class="u"><input id="bProcess" placeholder="gewaschen, natural …"></div></div>
+     <div class="f"><label for="bProcess">Aufbereitung</label><div class="u"><input id="bProcess" placeholder="natural"></div></div>
      <div class="f"><label for="bVariety">Varietät</label><div class="u"><input id="bVariety"></div></div>
-     <div class="f"><label for="bAltitude">Anbauhöhe</label><div class="u"><input id="bAltitude" placeholder="z. B. 1900–2100 m"></div></div>
-     <div class="f"><label for="bArabica">Arabica-Anteil</label><div class="u"><input id="bArabica" placeholder="100 % oder 80/20"></div></div>
+     <div class="f"><label for="bAltitude">Anbauhöhe</label><div class="u"><input id="bAltitude"></div></div>
+     <div class="f"><label for="bArabica">Arabica-Anteil</label><div class="u"><input id="bArabica"></div></div>
      <div class="f"><label for="bPrice">Preis pro kg</label><div class="u"><input id="bPrice" type="number" step="0.1" inputmode="decimal"><span class="unit">€</span></div></div>
-     <div class="f w2"><label for="bFlavor">Aromen laut Rösterei (mit Komma)</label><div class="u"><input id="bFlavor" placeholder="Schokolade, Haselnuss, Kirsche"></div></div>
+     <div class="f w2"><label for="bFlavor">Aromen laut Rösterei</label><div class="u"><input id="bFlavor" placeholder="Schokolade, Kirsche"></div></div>
      <div class="f"><label for="bRoast">Röstdatum</label><div class="u"><input id="bRoast" type="date"></div></div>
-     <div class="f"><label for="bOpened">Packung geöffnet am</label><div class="u"><input id="bOpened" type="date"></div></div>
-     <div class="f w2"><span class="flabel">Meine Wertung der Bohne (wenn eingestellt)</span><div class="scale" id="bRating"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="scale-l"><span>nie wieder</span><span>sofort nachkaufen</span></div></div>
+     <div class="f"><label for="bOpened">Geöffnet am</label><div class="u"><input id="bOpened" type="date"></div></div>
+     <div class="f plain w2"><span class="flabel">Meine Wertung (wenn eingestellt)</span><div class="scale" id="bRating"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
      <div class="f w2"><label for="bUrl">Link</label><div class="u"><input id="bUrl" type="url" placeholder="https://"></div></div>
      <div class="f w2"><label for="bNotes">Notizen</label><div class="u"><textarea id="bNotes"></textarea></div></div>
     </div>
-    <div class="actions" style="margin-top:14px"><button class="btn" type="submit">Bohne speichern</button><button class="btn sec" type="button" id="beanCancel" hidden>Abbrechen</button></div>
-    </details>
+    <div class="actions" style="margin-top:12px"><button class="btn" type="submit">Bohne speichern</button><button class="btn sec" type="button" id="beanCancel" hidden>Abbrechen</button></div>
    </form>
-  </div>
-  <div><div class="beans" id="beanList"></div></div>
+  </details>
+ </div>
+ <div class="group">
+  <h2>Dein Geschmacksprofil</h2>
+  <div class="panel profile" id="profile"></div>
  </div>
 </section>
 </main>
+
+<nav class="tabs" role="tablist" aria-label="Bereiche"><div class="in">
+ <button role="tab" aria-selected="true" data-v="shot"><span class="pill"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Eintragen</button>
+ <button role="tab" aria-selected="false" data-v="eval"><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-5"/></svg></span>Auswertung</button>
+ <button role="tab" aria-selected="false" data-v="sim"><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>Simulator</button>
+ <button role="tab" aria-selected="false" data-v="beans"><span class="pill"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(30 12 12)"/><path d="M9 6c3 3 3 9 6 12"/></svg></span>Bohnen</button>
+</div></nav>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -444,7 +464,8 @@ function fillForm(s){
   setSeg('reheated',s.reheated?'ja':'nein');setSeg('tempLevel',s.tempLevel||'I');setSeg('puck',s.puck||'feucht');
   setSeg('sour',s.sour||0);setSeg('sweet',s.sweet||3);setSeg('body',s.body||3);setSeg('score',s.score||3);$('note').value=s.note||'';
 }
-function setPrepOpen(open){$('prepFields').hidden=!open;$('prepToggle').textContent=open?'Einklappen':'Ändern';}
+function setPrepOpen(open){$('prepFields').hidden=!open;$('prepSummary').hidden=open;$('prepToggle').textContent=open?'Fertig':'Ändern';}
+document.querySelectorAll('.step').forEach(function(b){b.addEventListener('click',function(){var el=$(b.dataset.step),d=+b.dataset.d,v=num(el.value);v=(v==null?0:v)+d;el.value=Math.round(v*10)/10;touched=true;live();});});
 $('prepToggle').addEventListener('click',function(){setPrepOpen($('prepFields').hidden);});
 function prefill(){
   editingId=null;touched=false;$('formTitle').textContent='Neuer Shot';$('saveBtn').textContent='Speichern';$('cancelEdit').hidden=true;
@@ -458,7 +479,7 @@ function prefill(){
 function live(){
   var s=readForm(), d=derive(s);
   var parts=[d.beanName||'keine Bohne','Mahlgrad '+fmt(s.grind,1),fmt(s.dose)+' g','Stufe '+(s.tempLevel||'–'),s.onSince?'an seit '+s.onSince:'Startzeit fehlt','Shot '+(s.shotNo||'?')];
-  $('prepText').textContent=parts.join(', ');
+  $('prepSummary').innerHTML=[[d.beanName||'Bohne fehlt',!d.beanName],['Mahlgrad '+fmt(s.grind,1),s.grind==null],[fmt(s.dose)+' g',s.dose==null],['Stufe '+(s.tempLevel||'–'),false],[s.onSince?'an seit '+s.onSince:'Startzeit fehlt',!s.onSince],['Shot '+(s.shotNo||'?'),false]].map(function(c){return '<span class="chip'+(c[1]?' miss':'')+'">'+esc(c[0])+'</span>';}).join('');
   $('live').innerHTML='<span>Ratio<b>'+(d.ratio?'1:'+fmt(d.ratio):'–')+'</b></span><span>Fluss<b>'+(d.flow?fmt(d.flow,2):'–')+'</b></span><span>Warm<b>'+(d.heat!=null?d.heat+' min':'–')+'</b></span>';
   $('grindHint').textContent=d.grindTrue!=null?fmt(d.grindTrue,1)+' über Nullpunkt':'';
   $('heatHint').textContent=d.heat!=null?d.heat+' min warm':'';
@@ -495,21 +516,21 @@ function editShot(id){
 function stripSVG(firstDrop,endTime,yieldG,pressure,opts){
   opts=opts||{};var W=440,L=4,R=12,top=30,h=26,max=Math.max(40,Math.ceil(((endTime||30)+5)/5)*5);
   var x=function(t){return L+(W-L-R)*t/max;}, o='';
-  o+='<defs><pattern id="hatch'+(opts.id||'')+'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#E3ECF5"/><line x1="0" y1="0" x2="0" y2="6" stroke="#2F5C8A" stroke-width="1.6"/></pattern></defs>';
-  o+='<rect x="'+L+'" y="'+top+'" width="'+(W-L-R)+'" height="'+h+'" fill="#F2F5F6" stroke="#C3D3DA"/>';
+  o+='<defs><pattern id="hatch'+(opts.id||'')+'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#E4EBFA"/><line x1="0" y1="0" x2="0" y2="6" stroke="#2B59C3" stroke-width="1.6"/></pattern></defs>';
+  o+='<rect x="'+L+'" y="'+top+'" width="'+(W-L-R)+'" height="'+h+'" fill="#E3E8EC" stroke="none"/>';
   if(endTime){
     var fd=firstDrop!=null?Math.min(firstDrop,endTime):null;
     if(fd!=null)o+='<rect x="'+x(0)+'" y="'+top+'" width="'+(x(fd)-x(0))+'" height="'+h+'" fill="url(#hatch'+(opts.id||'')+')"/>';
-    o+='<rect x="'+x(fd||0)+'" y="'+top+'" width="'+(x(endTime)-x(fd||0))+'" height="'+h+'" fill="'+(opts.color||'#1C2B3A')+'"/>';
-    if(opts.range){o+='<rect x="'+x(Math.max(0,endTime-opts.range))+'" y="'+(top+h+3)+'" width="'+(x(endTime+opts.range)-x(Math.max(0,endTime-opts.range)))+'" height="4" fill="rgba(200,50,43,.35)"/>';}
-    o+='<text x="'+x(endTime)+'" y="'+(top-8)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="24" fill="#1C2B3A">'+fmt(endTime,0)+' s</text>';
+    o+='<rect x="'+x(fd||0)+'" y="'+top+'" width="'+(x(endTime)-x(fd||0))+'" height="'+h+'" fill="'+(opts.color||'#14202B')+'"/>';
+    if(opts.range){o+='<rect x="'+x(Math.max(0,endTime-opts.range))+'" y="'+(top+h+3)+'" width="'+(x(endTime+opts.range)-x(Math.max(0,endTime-opts.range)))+'" height="4" fill="rgba(224,58,47,.35)"/>';}
+    o+='<text x="'+x(endTime)+'" y="'+(top-8)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="24" fill="#14202B">'+fmt(endTime,0)+' s</text>';
     if(fd!=null){
-      o+='<text x="'+Math.max(x(fd),40)+'" y="'+(top-8)+'" text-anchor="'+(x(fd)<40?'start':'middle')+'" font-family="Barlow Condensed,sans-serif" font-size="19" fill="#2F5C8A">1. Tropfen '+fmt(fd,1)+' s'+(pressure!=null?', '+fmt(pressure,1)+' bar':'')+'</text>';
+      o+='<text x="'+Math.max(x(fd),40)+'" y="'+(top-8)+'" text-anchor="'+(x(fd)<40?'start':'middle')+'" font-family="Barlow Condensed,sans-serif" font-size="19" fill="#2B59C3">1. Tropfen '+fmt(fd,1)+' s'+(pressure!=null?', '+fmt(pressure,1)+' bar':'')+'</text>';
       var fl=(yieldG&&endTime>fd)?yieldG/(endTime-fd):null;
       if(x(endTime)-x(fd)>110)o+='<text x="'+((x(fd)+x(endTime))/2)+'" y="'+(top+18)+'" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="19" fill="#fff">'+(fl?fmt(fl,2)+' g/s':'')+(yieldG?', '+fmt(yieldG,1)+' g':'')+'</text>';
     }
   }
-  for(var t=0;t<=max;t+=5){o+='<line x1="'+x(t)+'" y1="'+(top+h)+'" x2="'+x(t)+'" y2="'+(top+h+(t%10?4:8))+'" stroke="#5A6B78"/>';if(t%10===0)o+='<text x="'+x(t)+'" y="'+(top+h+22)+'" text-anchor="middle" font-size="15" font-family="Barlow,sans-serif" fill="#5A6B78">'+t+'</text>';}
+  for(var t=0;t<=max;t+=5){o+='<line x1="'+x(t)+'" y1="'+(top+h)+'" x2="'+x(t)+'" y2="'+(top+h+(t%10?4:8))+'" stroke="#55636F"/>';if(t%10===0)o+='<text x="'+x(t)+'" y="'+(top+h+22)+'" text-anchor="middle" font-size="15" font-family="Barlow,sans-serif" fill="#55636F">'+t+'</text>';}
   return o;
 }
 
@@ -535,26 +556,43 @@ function advise(s){
   if(d.openDays!=null&&d.openDays>21)hints.push('Packung seit '+d.openDays+' Tagen offen. Das Aroma lässt nach.');
   return {out:out,why:why,hints:hints};
 }
+function dialSVG(sour,sd,word){
+  var cx=160,cy=142,R=124,o='';
+  function pt(v,r){var a=Math.PI*(1-(clamp(v,-2.5,2.5)+2.5)/5);return [cx+r*Math.cos(a),cy-r*Math.sin(a)];}
+  function arc(v0,v1,r,col,w,op){var p0=pt(v0,r),p1=pt(v1,r);return '<path d="M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+' A'+r+' '+r+' 0 0 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"'+(op?' stroke-opacity="'+op+'"':'')+'/>';}
+  o+=arc(-2.5,-0.5,R,'#D9A91C',12,.85)+arc(-0.5,0.5,R,'#2E9E6A',12)+arc(0.5,2.5,R,'#B0614F',12,.85);
+  if(sd!=null){o+=arc(clamp(sour-sd,-2.5,2.5),clamp(sour+sd,-2.5,2.5),R-20,'#FFFFFF',8,.22);}
+  for(var v=-2.5;v<=2.5001;v+=0.5){var a=pt(v,R-12),b=pt(v,R-(Math.abs(v%1)<1e-9?24:18));o+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#AAB6C1" stroke-width="1.5"/>';}
+  o+='<text x="'+(cx-R)+'" y="'+(cy+24)+'" font-family="Barlow,sans-serif" font-size="13" fill="#AAB6C1">sauer</text><text x="'+(cx+R)+'" y="'+(cy+24)+'" text-anchor="end" font-family="Barlow,sans-serif" font-size="13" fill="#AAB6C1">bitter</text>';
+  var n=pt(sour,R-28);
+  o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+n[0].toFixed(1)+'" y2="'+n[1].toFixed(1)+'" stroke="#E03A2F" stroke-width="5" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="#E03A2F"/><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#14202B"/>';
+  o+='<text x="'+cx+'" y="'+(cy+32)+'" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="26" fill="#FFFFFF">'+esc(word)+'</text>';
+  return o;
+}
+function tasteWord(v){return v<=-1.5?'sehr sauer':v<=-0.5?'sauer':v<0.5?'ausgewogen':v<1.5?'bitter':'sehr bitter';}
 function renderHero(){
   var el=$('hero'),s=shots.find(function(x){return x.id===pickedId;})||lastShot();
-  if(!s){el.innerHTML='<h2>Noch kein Shot</h2><p class="lead">Trag unter „Eintragen“ deinen ersten Shot ein.</p>';return;}
+  if(!s){el.innerHTML='<div class="title">Auswertung</div><div class="panel"><p class="lead" style="margin:0">Noch kein Shot. Trag unter „Eintragen“ deinen ersten Shot ein.</p></div>';return;}
   var d=derive(s),a=advise(s),isLast=s===lastShot();
   function ro(l,v,u,w){return '<div'+(w?' class="warn"':'')+'><span>'+l+'</span><b>'+v+'</b>'+(u?'<small>'+u+'</small>':'')+'</div>';}
-  el.innerHTML='<h2>'+(isLast?'Letzter Shot':'Ausgewählter Shot')+'</h2><div class="when">'+esc(fdate(s.date))+', Shot '+(s.shotNo||'?')+' des Tages, '+esc(d.beanName||'ohne Bohne')+', Mahlgrad '+fmt(s.grind,1)+'</div>'+
-    '<svg class="strip" viewBox="0 0 440 92" role="img" aria-label="Shot-Verlauf">'+stripSVG(s.firstDrop,s.endTime,s.yield,s.pressure,{id:'h'})+'</svg>'+
-    '<div class="readouts">'+ro('Ratio',d.ratio?'1:'+fmt(d.ratio):'–','',d.ratio&&(d.ratio<1.6||d.ratio>2.8))+ro('Fluss',fmt(d.flow,2),'g/s')+ro('Brühkopf',fmt(s.maxTemp,1),'°C')+ro('Geschmack',(s.sour>0?'+':s.sour<0?'−':'')+Math.abs(s.sour||0),'',s.sour&&Math.abs(s.sour)>=2)+ro('Note',s.score||'–','/5')+'</div>'+
-    (isLast?'<div class="advice"><div class="flabel">Für den nächsten Shot</div><div class="main">'+esc(a.out)+'</div><p>'+a.why.map(esc).join(' ')+'</p>'+(a.hints.length?'<ul>'+a.hints.map(function(h){return '<li>'+esc(h)+'</li>';}).join('')+'</ul>':'')+'<p class="foot">Ändere immer nur eine Sache. Im Simulator siehst du vorher, was passiert.</p></div>':
-      '<p class="foot"><button type="button" class="linkbtn" id="heroBack">Zum letzten Shot</button></p>')+
-    '<div class="actions" style="margin-top:12px"><button type="button" class="btn sec small" id="heroEdit">Shot ändern</button></div>';
+  el.innerHTML='<div class="title">'+(isLast?'Letzter Shot':'Ausgewählter Shot')+'</div>'+
+    '<div class="dialcard"><div class="when">'+esc(fdate(s.date))+', Shot '+(s.shotNo||'?')+', '+esc(d.beanName||'ohne Bohne')+', Mahlgrad '+fmt(s.grind,1)+'</div>'+
+    '<svg class="dial" viewBox="0 0 320 178" role="img" aria-label="Geschmack: '+esc(tasteWord(s.sour||0))+'">'+dialSVG(s.sour||0,null,tasteWord(s.sour||0))+'</svg>'+
+    '<div class="readouts">'+ro('Zeit',fmt(s.endTime,0),'s',s.endTime&&(s.endTime<22||s.endTime>38))+ro('Ratio',d.ratio?'1:'+fmt(d.ratio):'–','',d.ratio&&(d.ratio<1.6||d.ratio>2.8))+ro('Fluss',fmt(d.flow,1),'g/s')+ro('Note',s.score||'–','/5')+'</div></div>'+
+    '<div class="panel" style="margin-top:12px"><svg class="strip" style="margin:0" viewBox="0 0 440 92" role="img" aria-label="Zeitleiste">'+stripSVG(s.firstDrop,s.endTime,s.yield,s.pressure,{id:'h'})+'</svg>'+
+    '<div class="legend" style="margin-top:2px">'+(s.maxTemp!=null?'<span>Brühkopf max. '+fmt(s.maxTemp,1)+' °C</span>':'')+'<span>Puck '+esc(s.puck||'–')+'</span><span>Süße '+(s.sweet||'–')+', Körper '+(s.body||'–')+'</span></div></div>'+
+    (isLast?'<div class="advice"><div class="flabel">Für den nächsten Shot</div><div class="main">'+esc(a.out)+'</div><p>'+a.why.map(esc).join(' ')+'</p>'+(a.hints.length?'<ul>'+a.hints.map(function(h){return '<li>'+esc(h)+'</li>';}).join('')+'</ul>':'')+'</div>':'')+
+    '<div class="actions" style="margin-top:12px">'+(isLast?'':'<button type="button" class="btn small" id="heroBack">Zum letzten Shot</button>')+'<button type="button" class="btn sec small" id="heroEdit">Shot ändern</button><button type="button" class="btn sec small" id="heroSim">Im Simulator testen</button></div>';
   $('heroEdit').addEventListener('click',function(){editShot(s.id);});
   if($('heroBack'))$('heroBack').addEventListener('click',function(){pickedId=null;renderAll();});
+  $('heroSim').addEventListener('click',function(){showView('sim');});
 }
 
 /* ---------- chart ---------- */
 var X0=16,X1=24,Y0=7,Y1=12,hitPts=[];
-var CAT=['#2F5C8A','#C8322B','#3E7D4F','#B7791F','#6B4C9A','#2A8C8C','#8A5A44','#5A6B78'];
+var CAT=['#2B59C3','#E03A2F','#2E9E6A','#B7791F','#6B4C9A','#2A8C8C','#8A5A44','#55636F'];
 function lerp(a,b,t){return a+(b-a)*t;}
-function ramp(t){t=clamp(t,0,1);var a=[191,211,230],b=[28,58,94];return 'rgb('+Math.round(lerp(a[0],b[0],t))+','+Math.round(lerp(a[1],b[1],t))+','+Math.round(lerp(a[2],b[2],t))+')';}
+function ramp(t){t=clamp(t,0,1);var a=[190,205,235],b=[20,45,120];return 'rgb('+Math.round(lerp(a[0],b[0],t))+','+Math.round(lerp(a[1],b[1],t))+','+Math.round(lerp(a[2],b[2],t))+')';}
 var METRIC={maxTemp:{l:'°C',v:function(s){return s.maxTemp;}},grind:{l:'Mahlgrad',v:function(s){return s.grind;}},shotNo:{l:'Shot-Nr.',v:function(s){return s.shotNo;}},flow:{l:'g/s',v:function(s,d){return d.flow;}},firstDrop:{l:'s bis 1. Tropfen',v:function(s){return s.firstDrop;}},pressure:{l:'bar',v:function(s){return s.pressure;}},heat:{l:'min warm',v:function(s,d){return d.heat;}},roastDays:{l:'Tage seit Röstung',v:function(s,d){return d.roastDays;}},openDays:{l:'Tage offen',v:function(s,d){return d.openDays;}},score:{l:'Note',v:function(s){return s.score;}}};
 function chartFrame(cv){
   var dpr=window.devicePixelRatio||1,W=cv.clientWidth||600,H=Math.round(Math.min(460,Math.max(280,W*0.68)));
@@ -566,16 +604,16 @@ function chartFrame(cv){
   c.lineWidth=1;
   for(var x=X0;x<=X1+1e-9;x+=0.5){c.strokeStyle=Math.abs(x-Math.round(x))<1e-9?'#C3D3DA':'#E6EEF1';c.beginPath();c.moveTo(Math.round(sx(x))+.5,T);c.lineTo(Math.round(sx(x))+.5,T+ph);c.stroke();}
   for(var y=Y0;y<=Y1+1e-9;y+=0.25){c.strokeStyle=Math.abs(y-Math.round(y))<1e-9?'#C3D3DA':'#E6EEF1';c.beginPath();c.moveTo(L,Math.round(sy(y))+.5);c.lineTo(L+pw,Math.round(sy(y))+.5);c.stroke();}
-  c.strokeStyle='#1C2B3A';c.lineWidth=1.5;c.strokeRect(sx(18),sy(10),sx(22)-sx(18),sy(8)-sy(10));
+  c.strokeStyle='#14202B';c.lineWidth=1.5;c.strokeRect(sx(18),sy(10),sx(22)-sx(18),sy(8)-sy(10));
   var fs=W<480?12:14;c.textAlign='center';c.textBaseline='middle';
   function lbl(t,x,y,col){c.font='600 '+fs+'px "Barlow Condensed",sans-serif';c.fillStyle=col;c.fillText(t,x,y);}
-  lbl('Ziel',sx(20),sy(9.75),'#3E7D4F');lbl('sauer',sx(17),sy(11.65),'#8A7A2A');lbl('bitter',sx(23),sy(11.65),'#9B4A3A');lbl('wässrig',sx(20),sy(7.3),'#4A6A86');lbl('zu stark',sx(20),sy(11.65),'#6B5A86');
-  c.fillStyle='#5A6B78';c.font='13px "Barlow",sans-serif';c.textBaseline='top';
+  lbl('Ziel',sx(20),sy(9.75),'#2E9E6A');lbl('sauer',sx(17),sy(11.65),'#8A7A2A');lbl('bitter',sx(23),sy(11.65),'#9B4A3A');lbl('wässrig',sx(20),sy(7.3),'#4A6A86');lbl('zu stark',sx(20),sy(11.65),'#6B5A86');
+  c.fillStyle='#55636F';c.font='13px "Barlow",sans-serif';c.textBaseline='top';
   var xs=W<560?2:1;for(var x2=X0;x2<=X1;x2+=xs)c.fillText(x2+' %',sx(x2),T+ph+6);
   c.fillText('Extraktion (geschätzt)',L+pw/2,T+ph+24);
   c.textAlign='right';c.textBaseline='middle';for(var y2=Y0;y2<=Y1;y2++)c.fillText(y2+' %',L-6,sy(y2));
   c.save();c.translate(14,T+ph/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('Stärke (geschätzt)',0,0);c.restore();
-  c.strokeStyle='#1C2B3A';c.lineWidth=1.5;c.strokeRect(L,T,pw,ph);
+  
   return {c:c,sx:sx,sy:sy,L:L,T:T,pw:pw,ph:ph};
 }
 function drawChart(){
@@ -587,10 +625,10 @@ function drawChart(){
   function colorOf(p,i){if(by==='order')return ramp(pts.length<2?1:i/(pts.length-1));if(by==='bean'){var k=p.s.beanId||'?';if(!(k in catIdx))catIdx[k]=Object.keys(catIdx).length;return CAT[catIdx[k]%CAT.length];}var v=M.v(p.s,p.d);if(v==null||!isFinite(v))return null;return ramp(hi>lo?(v-lo)/(hi-lo):1);}
   var rec=pts.slice(-10);if(rec.length>1){c.strokeStyle='rgba(28,43,58,.35)';c.lineWidth=1.2;c.setLineDash([3,4]);c.beginPath();c.moveTo(rec[0].x,rec[0].y);for(var i=1;i<rec.length;i++)c.lineTo(rec[i].x,rec[i].y);c.stroke();c.setLineDash([]);}
   hitPts=[];var lastId=(lastShot()||{}).id;
-  pts.forEach(function(p,i){var col=colorOf(p,i),r=p.s.id===lastId?7.5:5.5;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fillStyle=col||'#fff';c.fill();c.lineWidth=1.5;c.strokeStyle=col?'#fff':'#8A98A3';c.stroke();
-    if(p.s.id===lastId||p.s.id===pickedId){c.beginPath();c.arc(p.x,p.y,r+4,0,7);c.strokeStyle=p.s.id===pickedId?'#C8322B':'#1C2B3A';c.lineWidth=1.5;c.stroke();}
+  pts.forEach(function(p,i){var col=colorOf(p,i),r=p.s.id===lastId?7.5:5.5;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fillStyle=col||'#fff';c.fill();c.lineWidth=1.5;c.strokeStyle=col?'#fff':'#8B97A1';c.stroke();
+    if(p.s.id===lastId||p.s.id===pickedId){c.beginPath();c.arc(p.x,p.y,r+4,0,7);c.strokeStyle=p.s.id===pickedId?'#E03A2F':'#14202B';c.lineWidth=1.5;c.stroke();}
     hitPts.push({x:p.x,y:p.y,id:p.s.id});});
-  if(!pts.length){c.fillStyle='#8A98A3';c.textAlign='center';c.font='15px "Barlow",sans-serif';c.fillText('Noch keine Shots',F.L+F.pw/2,F.T+F.ph/2);}
+  if(!pts.length){c.fillStyle='#8B97A1';c.textAlign='center';c.font='15px "Barlow",sans-serif';c.fillText('Noch keine Shots',F.L+F.pw/2,F.T+F.ph/2);}
   var lg;
   if(by==='order')lg='alt<span class="ramp" style="background:linear-gradient(90deg,'+ramp(0)+','+ramp(1)+')"></span>neu. Ring: letzter Shot';
   else if(by==='bean')lg=Object.keys(catIdx).map(function(k){var b=beanById(k);return '<span><i style="background:'+CAT[catIdx[k]%CAT.length]+'"></i>'+esc(b?b.name:'ohne Bohne')+'</span>';}).join('');
@@ -702,15 +740,14 @@ function simX(){var b=beanById(sim.beanId);return featOf({grind:sim.grind,dose:s
 function renderSim(fromSlider){
   if(view!=='sim')return;
   var M=getModel(),x=simX();
-  SL.forEach(function(o){var v=sim[o.k],dv=v-simBase[o.k];$('out-'+o.k).innerHTML=fmt(v,o.d)+'<small>'+o.u+'</small>';$('dl-'+o.k).textContent=Math.abs(dv)>1e-9?sgn(dv,o.d)+' gegenüber letztem Shot':'wie letzter Shot';});
+  SL.forEach(function(o){var v=sim[o.k],dv=v-simBase[o.k];$('out-'+o.k).innerHTML=fmt(v,o.d)+'<small>'+o.u+'</small>';var ch=Math.abs(dv)>1e-9;$('dl-'+o.k).textContent=ch?sgn(dv,o.d)+' gegenüber letztem Shot':'wie letzter Shot';$('dl-'+o.k).classList.toggle('chg',ch);});
   var pe=predict(M.endTime,x,sim.beanId),pf=predict(M.firstDrop,x,sim.beanId),ps=predict(M.sour,x,sim.beanId);
   var end=clamp(pe.mu,5,90),fd=clamp(pf.mu,1,end-1),sour=clamp(ps.mu,-2.5,2.5),flow=sim.yield/Math.max(1,end-fd),ratio=sim.yield/sim.dose;
   function ro(l,v,u,w){return '<div'+(w?' class="warn"':'')+'><span>'+l+'</span><b>'+v+'</b>'+(u?'<small>'+u+'</small>':'')+'</div>';}
   var tl=sour<-0.6?'saurer':sour>0.6?'bitterer':'ausgewogen';
-  $('simOut').innerHTML=ro('Shot-Zeit',fmt(end,0),'± '+fmt(pe.sd,0)+' s',end<22||end>38)+ro('1. Tropfen',fmt(fd,0),'s')+ro('Fluss',fmt(flow,2),'g/s')+ro('Ratio','1:'+fmt(ratio),'')+ro('Geschmack',sgn(sour,1),tl,Math.abs(sour)>1.2);
-  $('simStrip').innerHTML=stripSVG(fd,end,sim.yield,null,{id:'s',color:'#C8322B',range:pe.sd});
-  var lo=clamp(sour-ps.sd,-2.5,2.5),hi=clamp(sour+ps.sd,-2.5,2.5),px=function(v){return ((v+2.5)/5*100).toFixed(1)+'%';};
-  $('simTaste').innerHTML='<div class="range" style="left:'+px(lo)+';width:calc('+px(hi)+' - '+px(lo)+')"></div><div class="mark" style="left:'+px(sour)+'"></div>';
+  $('simOut').innerHTML=ro('Zeit',fmt(end,0),'±'+fmt(pe.sd,0)+' s',end<22||end>38)+ro('1. Tropfen',fmt(fd,0),'s')+ro('Fluss',fmt(flow,1),'g/s')+ro('Ratio','1:'+fmt(ratio),'');
+  $('simDial').innerHTML=dialSVG(sour,ps.sd,tasteWord(sour));
+  $('simStrip').innerHTML=stripSVG(fd,end,sim.yield,null,{id:'s',color:'#E03A2F',range:pe.sd});
   drawSimChart({endTime:end,sour:sour,dose:sim.dose,yield:sim.yield},pe.sd,ps.sd);
   if(!fromSlider)renderModelInfo(M);
 }
@@ -720,10 +757,10 @@ function drawSimChart(p,sdT,sdS){
   var sEY=Math.sqrt(Math.pow(1.25*sdS,2)+Math.pow(0.12*sdT,2)),sT=sEY/e.ratio;
   var cx=F.sx(clamp(e.ey,X0,X1)),cy=F.sy(clamp(e.tds,Y0,Y1)),rx=Math.abs(F.sx(e.ey+sEY)-F.sx(e.ey)),ry=Math.abs(F.sy(e.tds+sT)-F.sy(e.tds));
   if(last){var le=estimate(last);if(le){var lx=F.sx(clamp(le.ey,X0,X1)),ly=F.sy(clamp(le.tds,Y0,Y1));
-    c.strokeStyle='#5A6B78';c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(lx,ly);c.lineTo(cx,cy);c.stroke();c.setLineDash([]);
-    c.beginPath();c.arc(lx,ly,6,0,7);c.fillStyle='#8A98A3';c.fill();c.strokeStyle='#fff';c.stroke();}}
-  c.beginPath();c.ellipse(cx,cy,Math.max(rx,6),Math.max(ry,6),0,0,7);c.fillStyle='rgba(200,50,43,.16)';c.fill();c.strokeStyle='rgba(200,50,43,.6)';c.lineWidth=1;c.stroke();
-  c.beginPath();c.arc(cx,cy,8,0,7);c.fillStyle='#C8322B';c.fill();c.lineWidth=2;c.strokeStyle='#fff';c.stroke();
+    c.strokeStyle='#55636F';c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(lx,ly);c.lineTo(cx,cy);c.stroke();c.setLineDash([]);
+    c.beginPath();c.arc(lx,ly,6,0,7);c.fillStyle='#8B97A1';c.fill();c.strokeStyle='#fff';c.stroke();}}
+  c.beginPath();c.ellipse(cx,cy,Math.max(rx,6),Math.max(ry,6),0,0,7);c.fillStyle='rgba(224,58,47,.16)';c.fill();c.strokeStyle='rgba(224,58,47,.6)';c.lineWidth=1;c.stroke();
+  c.beginPath();c.arc(cx,cy,8,0,7);c.fillStyle='#E03A2F';c.fill();c.lineWidth=2;c.strokeStyle='#fff';c.stroke();
 }
 function renderModelInfo(M){
   var n=M.endTime.n;
@@ -750,13 +787,13 @@ function renderBeans(){
   ['bean','simBean'].forEach(function(id){var sel=$(id),cur=sel.value;sel.innerHTML='<option value="">– Bohne wählen –</option>'+opts;sel.value=cur;});
   if(!$('bean').value&&!editingId){var l=lastShot();if(l&&l.beanId)$('bean').value=l.beanId;}
   if(sim.beanId!=null)$('simBean').value=sim.beanId;
-  var bf=$('beanFilter'),bc=bf.value;bf.innerHTML='<option value="">alle</option>'+opts;bf.value=bc;
+  var bf=$('beanFilter'),bc=bf.value;bf.innerHTML='<option value="">Alle Bohnen</option>'+opts;bf.value=bc;
   var el=$('beanList');
   if(!list.length){el.innerHTML='<p class="empty">Noch keine Bohne. Schick Claude den Namen oder lege sie links an.</p>';return;}
   el.innerHTML=list.map(function(b){var n=shots.filter(function(s){return s.beanId===b.id;}).length,sc=beanScore(b);
     var rows=[['Herkunft',b.origin],['Aufbereitung',b.process],['Varietät',b.variety],['Höhe',b.altitude],['Arabica',b.arabica],['Aromen',b.flavor],['Preis',b.price?fmt(+b.price,2)+' €/kg':''],['Röstdatum',b.roast],['Geöffnet',b.opened],['Shots',String(n)],['Notizen',b.notes]];
     return '<article class="bean"><h3>'+esc(b.name)+'</h3><div class="sub">'+esc([b.roaster,b.level].filter(Boolean).join(', '))+'</div>'+
-      (sc?'<div class="stars">'+fmt(sc.v,1)+' / 5 <span class="muted" style="font:400 .8rem var(--body)">('+sc.src+')</span></div>':'')+
+      (sc?'<span class="score">'+fmt(sc.v,1)+' / 5, '+sc.src+'</span>':'')+
       '<dl>'+rows.filter(function(r){return r[1];}).map(function(r){return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+(b.url&&/^https:\/\//.test(b.url)?'<dt>Link</dt><dd><a href="'+esc(b.url)+'" target="_blank" rel="noopener">Seite der Rösterei</a></dd>':'')+'</dl>'+
       '<div class="actions" style="margin-top:10px"><button class="btn sec small" type="button" data-bedit="'+esc(b.id)+'">Ändern</button><button class="btn sec small" type="button" data-bopen="'+esc(b.id)+'">Heute geöffnet</button>'+(n?'':'<button class="btn sec small" type="button" data-bdel="'+esc(b.id)+'">Löschen</button>')+'</div></article>';}).join('');
 }
@@ -764,7 +801,7 @@ $('beanList').addEventListener('click',function(ev){var t=ev.target.closest('but
   if(t.dataset.bedit){b=beanById(t.dataset.bedit);editingBean=b.id;Object.keys(BF).forEach(function(k){$(k).value=b[BF[k]]==null?'':b[BF[k]];});setSeg('bRating',b.rating||'');$('beanFormTitle').textContent='Bohne ändern';$('beanDetails').open=true;$('beanCancel').hidden=false;$('beanForm').scrollIntoView({behavior:'smooth'});}
   if(t.dataset.bopen){b=Object.assign({},beanById(t.dataset.bopen));b.opened=nowLocal().slice(0,10);putBean(b).then(function(){toast('Öffnungsdatum gesetzt');});}
   if(t.dataset.bdel&&confirm('Bohne löschen?'))removeBean(t.dataset.bdel);});
-function resetBean(){editingBean=null;$('beanForm').reset();setSeg('bRating','');$('beanFormTitle').textContent='Neue Bohne';$('beanCancel').hidden=true;$('beanDetails').open=false;}
+function resetBean(){editingBean=null;$('beanForm').reset();setSeg('bRating','');$('beanFormTitle').textContent='Bohne selbst anlegen';$('beanCancel').hidden=true;$('beanDetails').open=false;}
 $('beanCancel').addEventListener('click',resetBean);
 $('beanForm').addEventListener('submit',function(ev){ev.preventDefault();var old=beanById(editingBean),b=Object.assign({},old||{},{id:editingBean||('b'+uid())});
   Object.keys(BF).forEach(function(k){b[BF[k]]=$(k).value.trim();});b.price=num(b.price);b.rating=seg.bRating?+seg.bRating:null;
@@ -812,7 +849,7 @@ $('imp').addEventListener('change',function(){var f=this.files[0];if(!f)return;v
     ch.then(function(){toast(n+' Shots und '+nb+' Bohnen importiert');});}catch(e){toast('Die Datei ist kein gültiger Export');}};r.readAsText(f);this.value='';});
 
 /* =================== views =================== */
-function showView(v){view=v;
+function showView(v){view=v;window.scrollTo(0,0);
   document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.v===v));});
   ['shot','eval','sim','beans'].forEach(function(k){$('v-'+k).hidden=k!==v;});
   if(v==='eval'){renderHero();drawChart();}
