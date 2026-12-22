@@ -18,7 +18,7 @@ Espresso-Tagebuch mit Simulator. Gebaut für eine Lelit Mara X V2 und eine DF54 
 ## Daten
 
 - Die Daten liegen nur auf dem Gerät (localStorage). Es gibt keinen Server.
-- **Sichern:** Auswertung → Alle Shots → „Daten exportieren“. Auf Android öffnet sich das Teilen-Menü.
+- **Sichern:** Auswertung → Alle Shots → „Daten exportieren“. Je nach Browser öffnet sich das Teilen-Menü oder die Datei landet unter „Downloads“.
 - **Mit Claude arbeiten:** Schick die Export-Datei an Claude, zum Beispiel mit „Kalibriere den Simulator“ oder „Erstelle mein Geschmacksprofil“. Importiere die Datei, die zurückkommt.
 - **Neue Bohne:** Schick Claude Name oder Link der Bohne. Claude gibt dir eine Datei zum Importieren.
 
@@ -36,4 +36,14 @@ Espresso-Tagebuch mit Simulator. Gebaut für eine Lelit Mara X V2 und eine DF54 
 }
 ```
 
-Beim Import werden Bohnen mit gleicher `id` aktualisiert. Shots mit bekannter `id` bleiben unverändert.
+Beim Import werden Bohnen mit gleicher `id` aktualisiert; leere Felder überschreiben dabei nichts. Shots mit bekannter `id` bleiben unverändert.
+
+## Tests
+
+```
+pip install pytest playwright && playwright install chromium
+python -m pytest tests -q
+```
+
+Die Tests starten einen lokalen Server und bedienen die App in Chromium (412 × 915, Touch). Deine echten Daten bleiben unberührt.
+Bei jeder Änderung an der App die Version `CACHE` in `sw.js` erhöhen.

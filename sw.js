@@ -1,5 +1,5 @@
 // Dialed service worker: app shell offline, fonts cached on first load.
-const CACHE = 'dialed-v2';
+const CACHE = 'dialed-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,6 +14,7 @@ self.addEventListener('fetch', e => {
   // App files: network first, so updates arrive; cache as fallback when offline.
   if (url.origin === location.origin) {
     e.respondWith(fetch(req).then(res => {
+      if (!res.ok) return caches.match(req).then(r => r || res); // Serverfehler nie speichern
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
     }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
     return;

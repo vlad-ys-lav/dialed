@@ -19,12 +19,14 @@
 <style>
 :root{
   --bg:#EEF1F3; --surface:#FFFFFF; --sunk:#E3E8EC; --line:#D3DAE0;
-  --ink:#14202B; --ink2:#55636F; --ink3:#8B97A1;
+  --ink:#14202B; --ink2:#55636F; --ink3:#586570;
   --pri:#2B59C3; --pri-soft:#E4EBFA; --needle:#E03A2F; --target:#2E9E6A; --sour:#D9A91C; --bitter:#8C4A3C;
   --cond:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,sans-serif;
   --nav:64px; --safe:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-padding:70px 0 150px}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 body{padding-bottom:calc(var(--nav) + var(--safe))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -36,7 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .appbar h1{margin:0;font:700 1.75rem/1 var(--cond);letter-spacing:-.01em}
 .appbar .sync{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink2)}
 .appbar .sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--target)}
-.appbar .sync.warn{color:var(--needle)} .appbar .sync.warn::before{background:var(--needle)}
+.appbar .sync.warn{color:#B3261E} .appbar .sync.warn::before{background:var(--needle)}
 
 /* bottom nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:var(--safe)}
@@ -57,6 +59,7 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 24px}
 .panel{background:var(--surface);border-radius:20px;padding:14px}
 .lead{color:var(--ink2);font-size:.92rem;margin:0 0 12px}
 .muted{color:var(--ink3)} .foot{font-size:.82rem;color:var(--ink3);margin:10px 2px 0}
+.linkbtn,.step{position:relative} .linkbtn::after,.step::after{content:"";position:absolute;inset:-7px -4px} .step::after{inset:-4px}
 .linkbtn{background:none;border:0;color:var(--pri);font:600 .95rem var(--body);cursor:pointer;padding:6px 4px}
 
 /* fields */
@@ -78,13 +81,13 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 24px}
 .step:active{background:var(--pri-soft)}
 .seg,.scale{display:flex;gap:4px;margin-top:6px;background:var(--sunk);border-radius:14px;padding:4px}
 .scale{display:grid;grid-template-columns:repeat(5,1fr)}
-.seg button,.scale button{flex:1;background:none;border:0;border-radius:10px;min-height:42px;padding:4px;font:600 1.1rem/1.1 var(--cond);color:var(--ink2);cursor:pointer}
+.seg button,.scale button{flex:1;background:none;border:0;border-radius:10px;min-height:44px;padding:4px;font:600 1.1rem/1.1 var(--cond);color:var(--ink2);cursor:pointer}
 .seg button[aria-pressed=true],.scale button[aria-pressed=true]{background:var(--surface);color:var(--pri);box-shadow:0 0 0 1.5px var(--pri)}
 .scale-l{display:flex;justify-content:space-between;font-size:.74rem;color:var(--ink3);margin-top:4px;padding:0 4px}
 .field-block{margin-top:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:var(--surface);border-radius:999px;padding:6px 12px;font:600 1.02rem var(--cond);color:var(--ink)}
-.chip.miss{color:var(--needle)}
+.chip.miss{color:#B3261E}
 .alert{border-radius:14px;background:#FCE9E7;color:#8F231B;padding:10px 12px;font-size:.92rem;margin:0 0 14px}
 .savebar{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe));z-index:25;background:var(--surface);border-top:1px solid var(--line)}
 .savebar .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
@@ -93,7 +96,7 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 24px}
 #v-shot{padding-bottom:76px}
 .btn{background:var(--pri);color:#fff;border:0;border-radius:999px;padding:12px 22px;font:600 1.1rem var(--cond);cursor:pointer;white-space:nowrap}
 .btn.sec{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn.small{padding:8px 14px;font-size:1rem}
+.btn.small{padding:8px 14px;font-size:1rem;min-height:44px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 
 /* dial hero */
@@ -115,7 +118,7 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 24px}
 
 /* chart */
 .chartbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.chartbar select{border:0;background:var(--sunk);border-radius:999px;padding:8px 14px;font:600 1rem var(--cond);color:var(--ink);-webkit-appearance:none;appearance:none}
+.chartbar select{border:0;background:var(--sunk);border-radius:999px;min-height:44px;padding:8px 14px;font:600 1rem var(--cond);color:var(--ink);-webkit-appearance:none;appearance:none}
 canvas{display:block;width:100%;touch-action:manipulation;border-radius:12px}
 #chart{cursor:crosshair}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--ink2);margin-top:8px;align-items:center}
@@ -130,8 +133,8 @@ th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:right;white
 th{font:600 .85rem var(--cond);color:var(--ink2)}
 td.l,th.l{text-align:left} td.num{font:600 1.02rem var(--cond)}
 tr.hit td{background:var(--pri-soft)}
-.rowbtn{background:none;border:0;color:var(--ink3);cursor:pointer;padding:6px 8px;font-size:1rem}
-details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font:600 1.15rem var(--cond);padding:4px 2px}
+.rowbtn{background:none;border:0;color:var(--ink3);cursor:pointer;min-width:44px;min-height:44px;padding:0;font-size:1rem}
+details.more>summary{min-height:44px;list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font:600 1.15rem var(--cond);padding:4px 2px}
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::after{content:"+";font:400 1.5rem var(--body);color:var(--pri)}
 details.more[open]>summary::after{content:"–"}
@@ -150,7 +153,7 @@ details.more[open]>summary::after{content:"–"}
 .slider output small{font-size:.9rem;color:var(--ink3);margin-left:2px}
 .slider .delta{font-size:.74rem;color:var(--ink3);min-height:1em}
 .slider .delta.chg{color:var(--pri);font-weight:600}
-input[type=range]{width:100%;margin:8px 0 2px;-webkit-appearance:none;appearance:none;background:transparent;height:30px}
+input[type=range]{width:100%;margin:1px 0 -5px;-webkit-appearance:none;appearance:none;background:transparent;height:44px}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--sunk)}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--sunk)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--pri);border:4px solid #fff;box-shadow:0 1px 4px rgba(20,32,43,.3);margin-top:-10px}
@@ -200,8 +203,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <div class="f w2"><label for="bean">Bohne</label><div class="u"><select id="bean"></select></div><span class="hint" id="beanHint"></span></div>
     <div class="f"><label for="onSince">Maschine an seit</label><div class="u"><input id="onSince" type="time"></div><span class="hint" id="heatHint"></span></div>
     <div class="f"><label for="shotNo">Shot des Morgens</label><div class="u"><input id="shotNo" type="number" min="1" step="1" inputmode="numeric"></div><span class="hint" id="gapHint"></span></div>
-    <div class="f"><label for="grind">Mahlgrad DF54</label><div class="u"><button type="button" class="step" data-step="grind" data-d="-0.5" aria-label="Feiner">−</button><input id="grind" type="number" step="0.5" inputmode="decimal" style="text-align:center"><button type="button" class="step" data-step="grind" data-d="0.5" aria-label="Gröber">+</button></div><span class="hint" id="grindHint"></span></div>
-    <div class="f"><label for="dose">Input in g</label><div class="u"><button type="button" class="step" data-step="dose" data-d="-0.1" aria-label="Weniger">−</button><input id="dose" type="number" step="0.1" inputmode="decimal" style="text-align:center"><button type="button" class="step" data-step="dose" data-d="0.1" aria-label="Mehr">+</button></div></div>
+    <div class="f"><label for="grind">Mahlgrad DF54</label><div class="u"><button type="button" class="step" data-step="grind" data-d="-0.5" aria-label="Feiner">−</button><input id="grind" type="text" inputmode="decimal" style="text-align:center"><button type="button" class="step" data-step="grind" data-d="0.5" aria-label="Gröber">+</button></div><span class="hint" id="grindHint"></span></div>
+    <div class="f"><label for="dose">Input in g</label><div class="u"><button type="button" class="step" data-step="dose" data-d="-0.1" aria-label="Weniger">−</button><input id="dose" type="text" inputmode="decimal" style="text-align:center"><button type="button" class="step" data-step="dose" data-d="0.1" aria-label="Mehr">+</button></div></div>
     <div class="f plain"><span class="flabel">Temperatur-Stufe</span><div class="seg" id="tempLevel"><button type="button" data-v="0">0</button><button type="button" data-v="I">I</button><button type="button" data-v="II">II</button></div></div>
     <div class="f plain"><span class="flabel">Maschine war aus?</span><div class="seg" id="reheated"><button type="button" data-v="nein">nein</button><button type="button" data-v="ja">ja</button></div></div>
    </div>
@@ -210,12 +213,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   <div class="group">
    <h2><span class="n">2</span>Während des Shots</h2>
    <div class="fields">
-    <div class="f"><label for="firstDrop">Erster Tropfen</label><div class="u"><input id="firstDrop" type="number" step="0.5" inputmode="decimal" placeholder="–"><span class="unit">s</span></div></div>
-    <div class="f"><label for="pressure">Druck dabei</label><div class="u"><input id="pressure" type="number" step="0.5" inputmode="decimal" placeholder="–"><span class="unit">bar</span></div></div>
-    <div class="f"><label for="endTime">Shot fertig</label><div class="u"><input id="endTime" type="number" step="0.5" inputmode="decimal" placeholder="–"><span class="unit">s</span></div></div>
-    <div class="f"><label for="yield">Output</label><div class="u"><input id="yield" type="number" step="0.1" inputmode="decimal" placeholder="–"><span class="unit">g</span></div></div>
-    <div class="f"><label for="maxTemp">Temp. max Brühkopf</label><div class="u"><input id="maxTemp" type="number" step="0.1" inputmode="decimal" placeholder="–"><span class="unit">°C</span></div></div>
-    <div class="f"><label for="peakPressure">Druck max</label><div class="u"><input id="peakPressure" type="number" step="0.5" inputmode="decimal" placeholder="optional"><span class="unit">bar</span></div></div>
+    <div class="f"><label for="firstDrop">Erster Tropfen</label><div class="u"><input id="firstDrop" type="text" inputmode="decimal" placeholder="–"><span class="unit">s</span></div></div>
+    <div class="f"><label for="pressure">Druck dabei</label><div class="u"><input id="pressure" type="text" inputmode="decimal" placeholder="–"><span class="unit">bar</span></div></div>
+    <div class="f"><label for="endTime">Shot fertig</label><div class="u"><input id="endTime" type="text" inputmode="decimal" placeholder="–"><span class="unit">s</span></div></div>
+    <div class="f"><label for="yield">Output</label><div class="u"><input id="yield" type="text" inputmode="decimal" placeholder="–"><span class="unit">g</span></div></div>
+    <div class="f"><label for="maxTemp">Temp. max Brühkopf</label><div class="u"><input id="maxTemp" type="text" inputmode="decimal" placeholder="–"><span class="unit">°C</span></div></div>
+    <div class="f"><label for="peakPressure">Druck max</label><div class="u"><input id="peakPressure" type="text" inputmode="decimal" placeholder="optional"><span class="unit">bar</span></div></div>
    </div>
   </div>
 
@@ -224,8 +227,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
    <div class="f plain"><span class="flabel">Sauer oder bitter</span><div class="scale" id="sour"><button type="button" data-v="-2">−2</button><button type="button" data-v="-1">−1</button><button type="button" data-v="0">0</button><button type="button" data-v="1">+1</button><button type="button" data-v="2">+2</button></div><div class="scale-l"><span>sehr sauer</span><span>ausgewogen</span><span>sehr bitter</span></div></div>
    <div class="field-block f plain"><span class="flabel">Gesamt: Würde ich wieder trinken</span><div class="scale" id="score"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="scale-l"><span>nein</span><span>genau so</span></div></div>
    <div class="field-block fields">
-    <div class="f plain"><span class="flabel">Süße</span><div class="scale" id="sweet"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
-    <div class="f plain"><span class="flabel">Körper</span><div class="scale" id="body"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+    <div class="f plain w2"><span class="flabel">Süße</span><div class="scale" id="sweet"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+    <div class="f plain w2"><span class="flabel">Körper</span><div class="scale" id="body"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
    </div>
    <div class="field-block f plain"><span class="flabel">Puck</span><div class="seg" id="puck"><button type="button" data-v="suppe">Wasser</button><button type="button" data-v="nass">nass</button><button type="button" data-v="feucht">feucht</button><button type="button" data-v="trocken">trocken</button></div></div>
    <div class="field-block f"><label for="note">Notiz</label><div class="u"><textarea id="note" placeholder="z. B. Channeling, neue Tüte"></textarea></div></div>
@@ -329,7 +332,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
      <div class="f"><label for="bVariety">Varietät</label><div class="u"><input id="bVariety"></div></div>
      <div class="f"><label for="bAltitude">Anbauhöhe</label><div class="u"><input id="bAltitude"></div></div>
      <div class="f"><label for="bArabica">Arabica-Anteil</label><div class="u"><input id="bArabica"></div></div>
-     <div class="f"><label for="bPrice">Preis pro kg</label><div class="u"><input id="bPrice" type="number" step="0.1" inputmode="decimal"><span class="unit">€</span></div></div>
+     <div class="f"><label for="bPrice">Preis pro kg</label><div class="u"><input id="bPrice" type="text" inputmode="decimal"><span class="unit">€</span></div></div>
      <div class="f w2"><label for="bFlavor">Aromen laut Rösterei</label><div class="u"><input id="bFlavor" placeholder="Schokolade, Kirsche"></div></div>
      <div class="f"><label for="bRoast">Röstdatum</label><div class="u"><input id="bRoast" type="date"></div></div>
      <div class="f"><label for="bOpened">Geöffnet am</label><div class="u"><input id="bOpened" type="date"></div></div>
@@ -366,7 +369,8 @@ var shots=[], beans=[], meta={model:null,profile:null}, db=null, mode='loading',
 /* ---------- helpers ---------- */
 function pad(n){return (n<10?'0':'')+n;}
 function nowLocal(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
-function num(v){if(v==null||v==='')return null;var n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null;}
+function num(v){if(v==null||v==='')return null;var n=parseFloat(String(v).trim().replace(',','.').replace('−','-'));return isFinite(n)?n:null;}
+function inp(v){return v==null?'':String(v).replace('.',',');}
 function fmt(n,d){return n==null||!isFinite(n)?'–':n.toFixed(d==null?1:d).replace('.',',');}
 function sgn(n,d){return n==null||!isFinite(n)?'–':(n>0?'+':n<0?'−':'±')+fmt(Math.abs(n),d);}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -374,7 +378,7 @@ function dayKey(s){return String(s||'').slice(0,10);}
 function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true;},2600);}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function beanById(id){for(var i=0;i<beans.length;i++)if(beans[i].id===id)return beans[i];return null;}
-function daysBetween(a,b){if(!a||!b)return null;var x=new Date(a),y=new Date(b);if(isNaN(x)||isNaN(y))return null;return Math.floor((y-x)/864e5);}
+function daysBetween(a,b){if(!a||!b)return null;var x=new Date(dayKey(a)),y=new Date(dayKey(b));if(isNaN(x)||isNaN(y))return null;return Math.floor((y-x)/864e5);}
 function fdate(s){var d=new Date(s);return isNaN(d)?'–':pad(d.getDate())+'.'+pad(d.getMonth()+1)+'. '+pad(d.getHours())+':'+pad(d.getMinutes());}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 
@@ -382,17 +386,18 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function sorted(){return shots.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));});}
 function lastShot(){var s=sorted();return s[s.length-1]||null;}
 function prevSameDay(s){var p=null;sorted().forEach(function(x){if(x.id!==s.id&&dayKey(x.date)===dayKey(s.date)&&x.date<s.date)p=x;});return p;}
-function nextShotNo(dateStr){var k=dayKey(dateStr),n=0;shots.forEach(function(x){if(dayKey(x.date)===k&&x.id!==editingId&&x.date<dateStr)n++;});return n+1;}
+function nextShotNo(dateStr){var k=dayKey(dateStr),n=0;shots.forEach(function(x){if(dayKey(x.date)===k&&x.id!==editingId&&x.date<=dateStr)n++;});return n+1;}
 function derive(s){
   var d={};
   d.ratio=(s.dose&&s.yield)?s.yield/s.dose:null;
   d.flowTime=(s.endTime!=null&&s.firstDrop!=null&&s.endTime>s.firstDrop)?s.endTime-s.firstDrop:null;
   d.flow=(d.flowTime&&s.yield)?s.yield/d.flowTime:null;
   d.heat=null;
-  if(s.onSince&&s.date){var dt=new Date(s.date);if(!isNaN(dt)){var p=s.onSince.split(':');var on=new Date(dt);on.setHours(+p[0],+p[1],0,0);var m=(dt-on)/6e4;if(m<-1)m+=1440;d.heat=Math.round(m);}}
+  if(s.date&&/^\d{1,2}:\d{2}/.test(s.onSince||'')){var dt=new Date(s.date);if(!isNaN(dt)){var p=s.onSince.split(':');var on=new Date(dt);on.setHours(+p[0],+p[1],0,0);var m=(dt-on)/6e4;if(m<-1)m+=1440;d.heat=Math.max(0,Math.round(m));}}
   var b=beanById(s.beanId); d.bean=b; d.beanName=b?b.name:(s.beanName||'');
   d.roastDays=b&&b.roast?daysBetween(b.roast,s.date):null;
   d.openDays=b&&b.opened?daysBetween(b.opened,s.date):null;
+  if(d.roastDays<0)d.roastDays=null; if(d.openDays<0)d.openDays=null; // neuere Packung: für alte Shots unbekannt
   var prev=prevSameDay(s); d.gap=prev?Math.round((new Date(s.date)-new Date(prev.date))/6e4):null;
   d.grindTrue=s.grind!=null?s.grind-ZERO:null;
   return d;
@@ -408,17 +413,33 @@ function estimate(s){
 
 /* ---------- storage ---------- */
 function setSync(t,warn){var el=$('sync');el.textContent=t;el.classList.toggle('warn',!!warn);}
-function localLoad(){try{var o=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}');shots=o.shots||[];beans=o.beans||[];meta=o.meta||{model:null,profile:null};}catch(e){}}
-function localSave(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify({shots:shots,beans:beans,meta:meta}));}catch(e){setSync('Speichern blockiert. Exportiere deine Daten.',true);}}
+/* Text statt Zahl usw. (z. B. aus Importdateien) in die erwarteten Typen bringen. */
+function fixTypes(o,nums,strs){var r=Object.assign({},o);
+  nums.forEach(function(k){if(r[k]!=null&&typeof r[k]!=='number')r[k]=num(r[k]);});
+  strs.forEach(function(k){if(r[k]!=null&&typeof r[k]!=='string')r[k]=Array.isArray(r[k])?r[k].join(', '):String(r[k]);});return r;}
+function normShot(s){return fixTypes(s,NUMS.concat(['sour','sweet','body','score']),['id','date','beanId','beanName','onSince','tempLevel','puck','note']);}
+function normBean(b){return fixTypes(b,['price','rating'],['id'].concat(Object.keys(BF).map(function(k){return BF[k];}).filter(function(k){return k!=='price';})));}
+function isObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+var LOCAL_MSG='',saveFailed=false;
+function localLoad(){var raw=null;try{raw=localStorage.getItem(LOCAL_KEY);var o=JSON.parse(raw||'{}');
+    if(!isObj(o)||(o.shots&&!Array.isArray(o.shots))||(o.beans&&!Array.isArray(o.beans)))throw 0;
+    shots=(o.shots||[]).filter(isObj).map(normShot);beans=(o.beans||[]).filter(isObj).map(normBean);meta=o.meta||{model:null,profile:null};return true;}
+  catch(e){if(raw)try{localStorage.setItem(LOCAL_KEY+'-defekt',raw);}catch(e2){}return false;}}
+var bulk=false; // Import: erst am Ende einmal speichern und zeichnen
+function localSave(){if(bulk)return true;try{localStorage.setItem(LOCAL_KEY,JSON.stringify({shots:shots,beans:beans,meta:meta}));if(saveFailed){saveFailed=false;setSync(LOCAL_MSG,IN_CLAUDE);}return true;}catch(e){saveFailed=true;setSync('Speichern blockiert. Exportiere deine Daten.',true);return false;}}
+function done(ok,text){toast(ok===false?'Nicht gespeichert. Exportiere deine Daten.':text);}
 function clean(o){var r={};Object.keys(o).forEach(function(k){if(o[k]!==undefined)r[k]=o[k];});return r;}
-function dbErr(e){var c=e&&e.code;setSync(c==='quota_exceeded'?'Datenbank voll. Lösche alte Einträge.':'Speichern fehlgeschlagen ('+(c||'Fehler')+'). Versuche es erneut.',true);}
+function dbErr(e){var c=e&&e.code;setSync(c==='quota_exceeded'?'Datenbank voll. Lösche alte Einträge.':'Speichern fehlgeschlagen ('+(c||'Fehler')+'). Versuche es erneut.',true);return false;}
 function upsert(arr,o){var i=arr.findIndex(function(x){return x.id===o.id;});if(i>=0)arr[i]=o;else arr.push(o);}
-function putShot(s){upsert(shots,s);renderAll();if(mode==='db')return db.collection('shots').doc(s.id).set(clean(s)).catch(dbErr);localSave();return Promise.resolve();}
-function removeShot(id){shots=shots.filter(function(x){return x.id!==id;});renderAll();if(mode==='db')return db.collection('shots').doc(id).delete().catch(dbErr);localSave();return Promise.resolve();}
-function putBean(b){upsert(beans,b);renderAll();if(mode==='db')return db.collection('beans').doc(b.id).set(clean(b)).catch(dbErr);localSave();return Promise.resolve();}
-function removeBean(id){beans=beans.filter(function(x){return x.id!==id;});renderAll();if(mode==='db')return db.collection('beans').doc(id).delete().catch(dbErr);localSave();return Promise.resolve();}
+function putShot(s){upsert(shots,s);var ok=mode==='db'||localSave();renderAll();if(mode==='db')return db.collection('shots').doc(s.id).set(clean(s)).catch(dbErr);return Promise.resolve(ok);}
+function removeShot(id){shots=shots.filter(function(x){return x.id!==id;});var ok=mode==='db'||localSave();renderAll();if(mode==='db')return db.collection('shots').doc(id).delete().catch(dbErr);return Promise.resolve(ok);}
+function putBean(b){upsert(beans,b);var ok=mode==='db'||localSave();renderAll();if(mode==='db')return db.collection('beans').doc(b.id).set(clean(b)).catch(dbErr);return Promise.resolve(ok);}
+function removeBean(id){beans=beans.filter(function(x){return x.id!==id;});var ok=mode==='db'||localSave();renderAll();if(mode==='db')return db.collection('beans').doc(id).delete().catch(dbErr);return Promise.resolve(ok);}
 var IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
-function startLocal(){mode='local';localLoad();setSync(IN_CLAUDE?'Nur in diesem Browser gespeichert':'Auf diesem Gerät gespeichert',IN_CLAUDE);renderAll();checkMigration();}
+function startLocal(){mode='local';LOCAL_MSG=IN_CLAUDE?'Nur in diesem Browser gespeichert':'Auf diesem Gerät gespeichert';
+  if(localLoad())setSync(LOCAL_MSG,IN_CLAUDE);else setSync('Daten nicht lesbar. Kopie aufbewahrt.',true);renderAll();checkMigration();
+  // App und Browser-Tab gleichzeitig offen: Änderungen des anderen Fensters übernehmen statt überschreiben.
+  window.addEventListener('storage',function(e){if(e.key===LOCAL_KEY&&e.newValue&&localLoad())renderAll();});}
 function startDb(){
   var got=false, timer=setTimeout(function(){if(!got)setSync('Datenbank antwortet nicht. Daten evtl. nicht aktuell.',true);},10000);
   function rows(snap){return snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;});}
@@ -437,11 +458,11 @@ function oldShots(){try{var a=JSON.parse(localStorage.getItem(OLD_KEY)||'[]');re
 function migratable(){var have={};shots.forEach(function(s){have[s.legacyId||s.id]=1;});return oldShots().filter(function(o){return o&&o.dose&&!have[String(o.id)];});}
 function checkMigration(){var n=migratable().length,b=$('migrate');b.hidden=!n;b.textContent=n+' alte Shots übernehmen';}
 $('migrate').addEventListener('click',function(){
-  var chain=Promise.resolve(),n=0;
+  var chain=Promise.resolve(),n=0,neu={};
   migratable().forEach(function(o){
-    var beanId=null; if(o.bean){var ex=beans.filter(function(b){return b.name===o.bean;})[0];if(ex)beanId=ex.id;else{var nb={id:'b'+uid(),name:o.bean,roast:o.roast||''};beanId=nb.id;chain=chain.then(function(){return putBean(nb);});}}
+    var beanId=null; if(o.bean){var ex=beans.filter(function(b){return b.name===o.bean;})[0];if(ex)beanId=ex.id;else if(neu[o.bean])beanId=neu[o.bean];else{var nb={id:'b'+uid(),name:o.bean,roast:o.roast||''};beanId=neu[o.bean]=nb.id;chain=chain.then(function(){return putBean(nb);});}}
     var s={id:'s'+uid(),legacyId:String(o.id),date:o.date,beanId:beanId,onSince:o.onSince||'',reheated:false,tempLevel:null,shotNo:null,grind:o.grind,dose:o.dose,firstDrop:null,pressure:null,endTime:o.time,yield:o.yield,maxTemp:null,peakPressure:null,puck:o.puck==='ok'?'feucht':o.puck,sour:o.taste||0,sweet:o.sweet||3,body:o.body||3,score:null,note:o.note||''};
-    n++;chain=chain.then(function(){return putShot(s);});
+    n++;chain=chain.then(function(){return putShot(normShot(s));});
   });
   chain.then(function(){toast(n+' Shots übernommen');checkMigration();});
 });
@@ -453,22 +474,25 @@ Object.keys(seg).forEach(function(id){setSeg(id,seg[id]);document.querySelectorA
 
 /* ---------- form ---------- */
 var NUMS=['shotNo','grind','dose','firstDrop','pressure','endTime','yield','maxTemp','peakPressure'];
+var LIMITS={shotNo:[1,50],grind:[-20,100],dose:[1,60],firstDrop:[0,300],pressure:[0,20],endTime:[1,300],yield:[1,300],maxTemp:[20,160],peakPressure:[0,20]};
 function readForm(){
-  var s={id:editingId||('s'+uid()),date:$('date').value||nowLocal(),beanId:$('bean').value||null,onSince:$('onSince').value||'',reheated:seg.reheated==='ja',tempLevel:seg.tempLevel,puck:seg.puck,sour:+seg.sour,sweet:+seg.sweet,body:+seg.body,score:+seg.score,note:$('note').value.trim()};
+  var old=(editingId&&shots.find(function(x){return x.id===editingId;}))||{},sv=function(k){return seg[k]===''?null:+seg[k];};
+  // Beim Ändern bleiben Felder erhalten, die das Formular nicht zeigt (legacyId, gelöschte Bohne).
+  var s=Object.assign({},old,{id:editingId||('s'+uid()),date:$('date').value||nowLocal(),beanId:$('bean').value||(old.beanId&&!beanById(old.beanId)?old.beanId:null),onSince:$('onSince').value||'',reheated:seg.reheated==='ja',tempLevel:seg.tempLevel||null,puck:seg.puck||null,sour:sv('sour'),sweet:sv('sweet'),body:sv('body'),score:sv('score'),note:$('note').value.trim()});
   NUMS.forEach(function(k){s[k]=num($(k).value);});
-  var b=beanById(s.beanId); if(b)s.beanName=b.name; return s;
+  var b=beanById(s.beanId); if(b)s.beanName=b.name;else if(s.beanId!==(old.beanId||null))delete s.beanName; return s;
 }
 function fillForm(s){
   $('date').value=s.date||nowLocal(); $('bean').value=s.beanId||''; $('onSince').value=s.onSince||'';
-  NUMS.forEach(function(k){$(k).value=s[k]==null?'':s[k];});
-  setSeg('reheated',s.reheated?'ja':'nein');setSeg('tempLevel',s.tempLevel||'I');setSeg('puck',s.puck||'feucht');
-  setSeg('sour',s.sour||0);setSeg('sweet',s.sweet||3);setSeg('body',s.body||3);setSeg('score',s.score||3);$('note').value=s.note||'';
+  NUMS.forEach(function(k){$(k).value=inp(s[k]);});
+  setSeg('reheated',s.reheated?'ja':'nein');['tempLevel','puck','sour','sweet','body','score'].forEach(function(k){setSeg(k,s[k]);});
+  $('note').value=s.note||'';
 }
 function setPrepOpen(open){$('prepFields').hidden=!open;$('prepSummary').hidden=open;$('prepToggle').textContent=open?'Fertig':'Ändern';}
-document.querySelectorAll('.step').forEach(function(b){b.addEventListener('click',function(){var el=$(b.dataset.step),d=+b.dataset.d,v=num(el.value);v=(v==null?0:v)+d;el.value=Math.round(v*10)/10;touched=true;live();});});
+document.querySelectorAll('.step').forEach(function(b){b.addEventListener('click',function(){var el=$(b.dataset.step),d=+b.dataset.d,v=num(el.value);v=(v==null?0:v)+d;el.value=inp(Math.round(v*10)/10);touched=true;autoDate(el);live();});});
 $('prepToggle').addEventListener('click',function(){setPrepOpen($('prepFields').hidden);});
 function prefill(){
-  editingId=null;touched=false;$('formTitle').textContent='Neuer Shot';$('saveBtn').textContent='Speichern';$('cancelEdit').hidden=true;
+  editingId=null;touched=false;dateAuto=noAuto=true;$('formTitle').textContent='Neuer Shot';$('saveBtn').textContent='Speichern';$('cancelEdit').hidden=true;
   var last=lastShot(), s={date:nowLocal(),sour:0,sweet:3,body:3,score:3,puck:'feucht',tempLevel:'I'};
   if(last){s.beanId=last.beanId;s.grind=last.grind;s.dose=last.dose;s.tempLevel=last.tempLevel||'I';if(dayKey(last.date)===dayKey(s.date))s.onSince=last.onSince;}else s.dose=18;
   if(prefill.sim){Object.assign(s,prefill.sim);prefill.sim=null;}
@@ -476,6 +500,15 @@ function prefill(){
   setPrepOpen(!last||!s.onSince||!s.beanId);
   live();
 }
+/* Datum und Shot-Nummer laufen mit, bis die Shotzeit eingetragen ist oder man sie selbst setzt. */
+var dateAuto=true,noAuto=true;
+function autoDate(el){
+  if(el.id==='date')dateAuto=false; if(el.id==='shotNo')noAuto=false;
+  if(editingId)return;
+  if(dateAuto&&(el.id==='endTime'||num($('endTime').value)==null))$('date').value=nowLocal();
+  if(noAuto||el.id==='date')$('shotNo').value=nextShotNo($('date').value);
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&mode!=='loading'&&!touched&&!editingId)prefill();});
 function live(){
   var s=readForm(), d=derive(s);
   var parts=[d.beanName||'keine Bohne','Mahlgrad '+fmt(s.grind,1),fmt(s.dose)+' g','Stufe '+(s.tempLevel||'–'),s.onSince?'an seit '+s.onSince:'Startzeit fehlt','Shot '+(s.shotNo||'?')];
@@ -491,7 +524,7 @@ function live(){
   $('heatAlert').innerHTML=warn?'<div class="alert">'+esc(warn)+'</div>':'';
 }
 document.querySelectorAll('#form input,#form select,#form textarea').forEach(function(el){
-  el.addEventListener('input',function(){touched=true;if(el.id==='date'&&!editingId)$('shotNo').value=nextShotNo($('date').value);live();});
+  el.addEventListener('input',function(){touched=true;autoDate(el);live();});
   if(el.tagName==='INPUT')el.setAttribute('enterkeyhint','next');
   el.addEventListener('keydown',function(ev){if(ev.key!=='Enter'||el.tagName==='TEXTAREA')return;ev.preventDefault();
     var all=Array.prototype.slice.call(document.querySelectorAll('#form input,#form select,#form textarea')).filter(function(x){return x.offsetParent!==null;});
@@ -501,8 +534,11 @@ $('form').addEventListener('submit',function(ev){
   ev.preventDefault();var s=readForm(),miss=[];
   if(s.dose==null)miss.push('Input');if(s.yield==null)miss.push('Output');if(s.endTime==null)miss.push('Shot fertig');
   if(miss.length){toast('Es fehlt: '+miss.join(', '));return;}
+  var bad=NUMS.filter(function(k){return s[k]!=null&&(s[k]<LIMITS[k][0]||s[k]>LIMITS[k][1]);})[0];
+  if(bad){if($(bad).closest('#prepFields'))setPrepOpen(true);$(bad).focus();toast(document.querySelector('label[for='+bad+']').textContent+': nur '+LIMITS[bad].join(' bis '));return;}
+  if(s.firstDrop!=null&&s.firstDrop>s.endTime){$('firstDrop').focus();toast('Erster Tropfen liegt nach „Shot fertig“');return;}
   var wasEdit=!!editingId;pickedId=s.id;
-  putShot(s).then(function(){toast(wasEdit?'Shot geändert':'Shot gespeichert');});
+  putShot(s).then(function(ok){done(ok,wasEdit?'Shot geändert':'Shot gespeichert');});
   prefill();showView('eval');
 });
 $('cancelEdit').addEventListener('click',prefill);
@@ -514,18 +550,18 @@ function editShot(id){
 
 /* ---------- shot strip (SVG) ---------- */
 function stripSVG(firstDrop,endTime,yieldG,pressure,opts){
-  opts=opts||{};var W=440,L=4,R=12,top=30,h=26,max=Math.max(40,Math.ceil(((endTime||30)+5)/5)*5);
+  opts=opts||{};var shown=endTime;if(endTime)endTime=clamp(endTime,0,295);var W=440,L=4,R=12,top=30,h=26,max=Math.max(40,Math.ceil(((endTime||30)+5)/5)*5);
   var x=function(t){return L+(W-L-R)*t/max;}, o='';
   o+='<defs><pattern id="hatch'+(opts.id||'')+'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#E4EBFA"/><line x1="0" y1="0" x2="0" y2="6" stroke="#2B59C3" stroke-width="1.6"/></pattern></defs>';
   o+='<rect x="'+L+'" y="'+top+'" width="'+(W-L-R)+'" height="'+h+'" fill="#E3E8EC" stroke="none"/>';
   if(endTime){
-    var fd=firstDrop!=null?Math.min(firstDrop,endTime):null;
+    var fd=firstDrop!=null?clamp(firstDrop,0,endTime):null;
     if(fd!=null)o+='<rect x="'+x(0)+'" y="'+top+'" width="'+(x(fd)-x(0))+'" height="'+h+'" fill="url(#hatch'+(opts.id||'')+')"/>';
     o+='<rect x="'+x(fd||0)+'" y="'+top+'" width="'+(x(endTime)-x(fd||0))+'" height="'+h+'" fill="'+(opts.color||'#14202B')+'"/>';
     if(opts.range){o+='<rect x="'+x(Math.max(0,endTime-opts.range))+'" y="'+(top+h+3)+'" width="'+(x(endTime+opts.range)-x(Math.max(0,endTime-opts.range)))+'" height="4" fill="rgba(224,58,47,.35)"/>';}
-    o+='<text x="'+x(endTime)+'" y="'+(top-8)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="24" fill="#14202B">'+fmt(endTime,0)+' s</text>';
+    o+='<text x="'+x(endTime)+'" y="'+(top-8)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="24" fill="#14202B">'+fmt(shown,0)+' s</text>';
     if(fd!=null){
-      o+='<text x="'+Math.max(x(fd),40)+'" y="'+(top-8)+'" text-anchor="'+(x(fd)<40?'start':'middle')+'" font-family="Barlow Condensed,sans-serif" font-size="19" fill="#2B59C3">1. Tropfen '+fmt(fd,1)+' s'+(pressure!=null?', '+fmt(pressure,1)+' bar':'')+'</text>';
+      o+='<text x="'+(x(fd)<100?L:x(fd))+'" y="'+(top-8)+'" text-anchor="'+(x(fd)<100?'start':'middle')+'" font-family="Barlow Condensed,sans-serif" font-size="19" fill="#2B59C3">1. Tropfen '+fmt(fd,1)+' s'+(pressure!=null?', '+fmt(pressure,1)+' bar':'')+'</text>';
       var fl=(yieldG&&endTime>fd)?yieldG/(endTime-fd):null;
       if(x(endTime)-x(fd)>110)o+='<text x="'+((x(fd)+x(endTime))/2)+'" y="'+(top+18)+'" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="19" fill="#fff">'+(fl?fmt(fl,2)+' g/s':'')+(yieldG?', '+fmt(yieldG,1)+' g':'')+'</text>';
     }
@@ -540,10 +576,12 @@ function advise(s){
   function finer(){return g!=null?'Feiner mahlen: '+fmt(g,1)+' → '+fmt(g-0.5,1):'Eine halbe Stufe feiner';}
   function coarser(){return g!=null?'Gröber mahlen: '+fmt(g,1)+' → '+fmt(g+0.5,1):'Eine halbe Stufe gröber';}
   if(d.heat!=null&&d.heat<25){out='Erst aufheizen lassen';why.push('Die Maschine lief '+d.heat+' min. Ändere den Mahlgrad deshalb noch nicht.');}
+  else if(t==null){out='Zeit nachtragen';why.push('Ohne Shotzeit gibt es keine Empfehlung.');}
   else if(sour&&fast){out=finer();why.push('Sauer und schnell: Das Wasser läuft zu leicht durch.');}
   else if(bitter&&slow){out=coarser();why.push('Bitter und langsam: zu viel extrahiert.');}
   else if((s.puck==='suppe'||s.puck==='nass')&&!bitter){out='Input +0,5 g: '+fmt(s.dose)+' → '+fmt(s.dose+0.5)+' g';why.push('Der Puck ist nass. Über dem Kaffee ist zu viel Platz im Sieb.');}
   else if(sour){out='Mehr Output: '+fmt(s.yield,0)+' → '+fmt(s.yield+4,0)+' g';why.push('Sauer trotz normaler Zeit. Ein längerer Shot löst mehr Süße.');}
+  else if(bitter&&s.yield<=s.dose*1.5){out=coarser();why.push('Bitter trotz wenig Output. Gröber löst weniger heraus.');}
   else if(bitter){out='Weniger Output: '+fmt(s.yield,0)+' → '+fmt(Math.max(s.dose*1.5,s.yield-4),0)+' g';why.push('Bitter trotz normaler Zeit. Stoppe früher.');}
   else if(fast){out=finer();why.push('Geschmack ok, aber '+fmt(t,0)+' s ist schnell.');}
   else if(slow){out=coarser();why.push('Geschmack ok, aber '+fmt(t,0)+' s ist lang.');}
@@ -607,7 +645,7 @@ function chartFrame(cv){
   c.strokeStyle='#14202B';c.lineWidth=1.5;c.strokeRect(sx(18),sy(10),sx(22)-sx(18),sy(8)-sy(10));
   var fs=W<480?12:14;c.textAlign='center';c.textBaseline='middle';
   function lbl(t,x,y,col){c.font='600 '+fs+'px "Barlow Condensed",sans-serif';c.fillStyle=col;c.fillText(t,x,y);}
-  lbl('Ziel',sx(20),sy(9.75),'#2E9E6A');lbl('sauer',sx(17),sy(11.65),'#8A7A2A');lbl('bitter',sx(23),sy(11.65),'#9B4A3A');lbl('wässrig',sx(20),sy(7.3),'#4A6A86');lbl('zu stark',sx(20),sy(11.65),'#6B5A86');
+  lbl('Ziel',sx(20),sy(9.75),'#1F6B48');lbl('sauer',sx(17),sy(11.65),'#6E611F');lbl('bitter',sx(23),sy(11.65),'#9B4A3A');lbl('wässrig',sx(20),sy(7.3),'#4A6A86');lbl('zu stark',sx(20),sy(11.65),'#6B5A86');
   c.fillStyle='#55636F';c.font='13px "Barlow",sans-serif';c.textBaseline='top';
   var xs=W<560?2:1;for(var x2=X0;x2<=X1;x2+=xs)c.fillText(x2+' %',sx(x2),T+ph+6);
   c.fillText('Extraktion (geschätzt)',L+pw/2,T+ph+24);
@@ -651,7 +689,7 @@ function renderTable(){
     h+='<tr'+(s.id===pickedId?' class="hit"':'')+'><td class="l">'+fdate(s.date)+'</td><td class="num">'+(s.shotNo||'–')+'</td><td class="l">'+esc(d.beanName||'–')+'</td><td class="num">'+fmt(s.grind,1)+'</td><td class="num">'+fmt(s.dose)+'</td><td class="num">'+fmt(s.yield)+'</td><td class="num">'+(d.ratio?'1:'+fmt(d.ratio):'–')+'</td><td class="num">'+fmt(s.firstDrop,1)+'</td><td class="num">'+fmt(s.pressure,1)+'</td><td class="num">'+fmt(s.endTime,0)+'</td><td class="num">'+fmt(d.flow,2)+'</td><td class="num">'+fmt(s.maxTemp,1)+'</td><td class="num">'+(d.heat!=null?d.heat:'–')+'</td><td class="l">'+esc(s.puck||'–')+'</td><td class="num">'+(s.sour>0?'+':'')+(s.sour||0)+'</td><td class="num">'+(s.sweet||'–')+'</td><td class="num">'+(s.body||'–')+'</td><td class="num">'+(s.score||'–')+'</td><td class="l">'+esc(s.note||'')+'</td><td><button class="rowbtn edit" data-edit="'+esc(s.id)+'" aria-label="Ändern">✎</button><button class="rowbtn" data-del="'+esc(s.id)+'" aria-label="Löschen">✕</button></td></tr>';});
   t.innerHTML=h;
 }
-$('tbl').addEventListener('click',function(ev){var e=ev.target.closest('[data-edit]');if(e){editShot(e.dataset.edit);return;}var b=ev.target.closest('[data-del]');if(b&&confirm('Diesen Shot löschen?'))removeShot(b.dataset.del).then(function(){toast('Shot gelöscht');});});
+$('tbl').addEventListener('click',function(ev){var e=ev.target.closest('[data-edit]');if(e){editShot(e.dataset.edit);return;}var b=ev.target.closest('[data-del]');if(b&&confirm('Diesen Shot löschen?')){if(editingId===b.dataset.del)prefill();removeShot(b.dataset.del).then(function(ok){done(ok,'Shot gelöscht');});}});
 
 /* =================== MODEL =================== */
 /* Features: intercept, grind, dose, yield, temp, shot2+, cold (min under 30), roastDays, darkness.
@@ -716,7 +754,7 @@ function predict(m,x,beanId){var mu=x.reduce(function(a,v,j){return a+v*m.beta[j
 
 /* =================== SIMULATOR =================== */
 var SL=[
- {k:'grind',l:'Mahlgrad DF54',min:0,max:25,step:0.5,d:1,u:''},
+ {k:'grind',l:'Mahlgrad DF54',min:ZERO,max:25,step:0.5,d:1,u:''},
  {k:'dose',l:'Input',min:14,max:22,step:0.1,d:1,u:'g'},
  {k:'yield',l:'Output',min:24,max:56,step:0.5,d:1,u:'g'},
  {k:'temp',l:'Temp. max Brühkopf',min:86,max:100,step:0.5,d:1,u:'°C'},
@@ -724,10 +762,10 @@ var SL=[
  {k:'heat',l:'Maschine warm seit',min:5,max:120,step:5,d:0,u:'min'},
  {k:'roastDays',l:'Tage seit Röstung',min:2,max:90,step:1,d:0,u:'Tage'}
 ];
-var sim={},simBase={},simN=-1;
+var sim={},simBase={},simN=null;
 function simFromShot(){
   var s=lastShot(),b,d;
-  if(s){d=derive(s);sim={grind:s.grind!=null?s.grind:10,dose:s.dose||18,yield:s.yield||36,temp:Math.round(tempOf(s)*2)/2,shotNo:s.shotNo||1,heat:d.heat!=null?Math.min(120,d.heat):45,roastDays:d.roastDays!=null?d.roastDays:14,beanId:s.beanId||''};}
+  if(s){d=derive(s);sim={grind:s.grind!=null?s.grind:10,dose:s.dose||18,yield:s.yield||36,temp:Math.round((tempOf(s)||93)*2)/2,shotNo:s.shotNo||1,heat:d.heat!=null?Math.min(120,d.heat):45,roastDays:d.roastDays!=null?d.roastDays:14,beanId:s.beanId||''};}
   else sim={grind:10,dose:18,yield:36,temp:93,shotNo:1,heat:45,roastDays:14,beanId:''};
   simBase=Object.assign({},sim);
 }
@@ -735,7 +773,8 @@ function buildSliders(){
   $('sliders').innerHTML=SL.map(function(o){return '<div class="slider"><div class="top"><label for="sl-'+o.k+'">'+o.l+'</label><output id="out-'+o.k+'"></output></div><input type="range" id="sl-'+o.k+'" min="'+o.min+'" max="'+o.max+'" step="'+o.step+'"><div class="delta" id="dl-'+o.k+'"></div></div>';}).join('');
   SL.forEach(function(o){$('sl-'+o.k).addEventListener('input',function(){sim[o.k]=+this.value;renderSim(true);});});
 }
-function syncSliders(){SL.forEach(function(o){var el=$('sl-'+o.k);el.value=sim[o.k];});}
+function syncSliders(){SL.forEach(function(o){var el=$('sl-'+o.k);el.min=Math.min(o.min,sim[o.k]);el.max=Math.max(o.max,sim[o.k]);el.value=sim[o.k];});}
+function simSig(){var s=lastShot();return JSON.stringify([shots.length,s,s&&beanById(s.beanId)]);}
 function simX(){var b=beanById(sim.beanId);return featOf({grind:sim.grind,dose:sim.dose,yield:sim.yield,temp:sim.temp,shotNo:sim.shotNo,heat:sim.heat,roastDays:sim.roastDays,level:b&&LEVELS[b.level]!=null?LEVELS[b.level]:0});}
 function renderSim(fromSlider){
   if(view!=='sim')return;
@@ -774,9 +813,9 @@ function renderModelInfo(M){
   $('modelNote').innerHTML=(note?'<div class="note-claude"><b>Kalibrierung von Claude'+(meta.model.updated?' ('+esc(meta.model.updated)+')':'')+'</b><br>'+esc(note)+'</div>':'')+
     '<p class="foot">Geschmack: positiv heißt bitterer, negativ saurer. Blau zeigt den Anteil aus deinen Shots, grau das Vorwissen. Zum Nachjustieren: Exportiere deine Daten und schick sie Claude mit „Kalibriere den Simulator“. Importiere die Datei, die zurückkommt.</p>';
 }
-$('simBean').addEventListener('change',function(){sim.beanId=this.value;var b=beanById(sim.beanId);if(b&&b.roast){sim.roastDays=clamp(daysBetween(b.roast,nowLocal())||14,2,90);syncSliders();}renderSim();});
+$('simBean').addEventListener('change',function(){sim.beanId=this.value;var b=beanById(sim.beanId);if(b&&b.roast){var dd=daysBetween(b.roast,nowLocal());sim.roastDays=clamp(dd==null?14:dd,2,90);syncSliders();}renderSim();});
 $('simReset').addEventListener('click',function(){simFromShot();$('simBean').value=sim.beanId;syncSliders();renderSim();});
-$('simUse').addEventListener('click',function(){prefill.sim={grind:sim.grind,dose:sim.dose,beanId:sim.beanId||null};prefill();showView('shot');toast('Mahlgrad, Input und Bohne übernommen');});
+$('simUse').addEventListener('click',function(){prefill.sim={grind:sim.grind,dose:sim.dose,beanId:sim.beanId||null};prefill();touched=true;showView('shot');toast('Mahlgrad, Input und Bohne übernommen');});
 
 /* =================== BEANS & PROFILE =================== */
 var BF={bName:'name',bRoaster:'roaster',bLevel:'level',bOrigin:'origin',bProcess:'process',bVariety:'variety',bAltitude:'altitude',bArabica:'arabica',bPrice:'price',bFlavor:'flavor',bRoast:'roast',bOpened:'opened',bUrl:'url',bNotes:'notes'};
@@ -789,7 +828,7 @@ function renderBeans(){
   if(sim.beanId!=null)$('simBean').value=sim.beanId;
   var bf=$('beanFilter'),bc=bf.value;bf.innerHTML='<option value="">Alle Bohnen</option>'+opts;bf.value=bc;
   var el=$('beanList');
-  if(!list.length){el.innerHTML='<p class="empty">Noch keine Bohne. Schick Claude den Namen oder lege sie links an.</p>';return;}
+  if(!list.length){el.innerHTML='<p class="empty">Noch keine Bohne. Schick Claude den Namen oder lege sie unten an.</p>';return;}
   el.innerHTML=list.map(function(b){var n=shots.filter(function(s){return s.beanId===b.id;}).length,sc=beanScore(b);
     var rows=[['Herkunft',b.origin],['Aufbereitung',b.process],['Varietät',b.variety],['Höhe',b.altitude],['Arabica',b.arabica],['Aromen',b.flavor],['Preis',b.price?fmt(+b.price,2)+' €/kg':''],['Röstdatum',b.roast],['Geöffnet',b.opened],['Shots',String(n)],['Notizen',b.notes]];
     return '<article class="bean"><h3>'+esc(b.name)+'</h3><div class="sub">'+esc([b.roaster,b.level].filter(Boolean).join(', '))+'</div>'+
@@ -798,14 +837,14 @@ function renderBeans(){
       '<div class="actions" style="margin-top:10px"><button class="btn sec small" type="button" data-bedit="'+esc(b.id)+'">Ändern</button><button class="btn sec small" type="button" data-bopen="'+esc(b.id)+'">Heute geöffnet</button>'+(n?'':'<button class="btn sec small" type="button" data-bdel="'+esc(b.id)+'">Löschen</button>')+'</div></article>';}).join('');
 }
 $('beanList').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;var b;
-  if(t.dataset.bedit){b=beanById(t.dataset.bedit);editingBean=b.id;Object.keys(BF).forEach(function(k){$(k).value=b[BF[k]]==null?'':b[BF[k]];});setSeg('bRating',b.rating||'');$('beanFormTitle').textContent='Bohne ändern';$('beanDetails').open=true;$('beanCancel').hidden=false;$('beanForm').scrollIntoView({behavior:'smooth'});}
-  if(t.dataset.bopen){b=Object.assign({},beanById(t.dataset.bopen));b.opened=nowLocal().slice(0,10);putBean(b).then(function(){toast('Öffnungsdatum gesetzt');});}
-  if(t.dataset.bdel&&confirm('Bohne löschen?'))removeBean(t.dataset.bdel);});
+  if(t.dataset.bedit){b=beanById(t.dataset.bedit);editingBean=b.id;Object.keys(BF).forEach(function(k){$(k).value=k==='bPrice'?inp(b.price):b[BF[k]]==null?'':b[BF[k]];});setSeg('bRating',b.rating||'');$('beanFormTitle').textContent='Bohne ändern';$('beanDetails').open=true;$('beanCancel').hidden=false;$('beanForm').scrollIntoView({behavior:'smooth'});}
+  if(t.dataset.bopen){b=Object.assign({},beanById(t.dataset.bopen));b.opened=nowLocal().slice(0,10);putBean(b).then(function(ok){done(ok,'Öffnungsdatum gesetzt');});}
+  if(t.dataset.bdel&&confirm('Bohne löschen?')){if(editingBean===t.dataset.bdel)resetBean();removeBean(t.dataset.bdel);}});
 function resetBean(){editingBean=null;$('beanForm').reset();setSeg('bRating','');$('beanFormTitle').textContent='Bohne selbst anlegen';$('beanCancel').hidden=true;$('beanDetails').open=false;}
 $('beanCancel').addEventListener('click',resetBean);
 $('beanForm').addEventListener('submit',function(ev){ev.preventDefault();var old=beanById(editingBean),b=Object.assign({},old||{},{id:editingBean||('b'+uid())});
   Object.keys(BF).forEach(function(k){b[BF[k]]=$(k).value.trim();});b.price=num(b.price);b.rating=seg.bRating?+seg.bRating:null;
-  if(!b.name){toast('Gib einen Namen ein');return;}putBean(b).then(function(){toast('Bohne gespeichert');});resetBean();});
+  if(!b.name){toast('Gib einen Namen ein');return;}putBean(b).then(function(ok){done(ok,'Bohne gespeichert');});resetBean();});
 
 function renderProfile(){
   var rated=beans.map(function(b){return {b:b,s:beanScore(b)};}).filter(function(x){return x.s;});
@@ -831,33 +870,43 @@ function renderProfile(){
 
 /* =================== export / import =================== */
 var dl=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(function(d){dl=d;},function(){});}catch(e){}
-function putMeta(id,data){meta[id]=data;MODEL=null;renderAll();if(mode==='db')return db.collection('meta').doc(id).set(clean(data)).catch(dbErr);localSave();return Promise.resolve();}
+function putMeta(id,data){meta[id]=data;MODEL=null;var ok=mode==='db'||localSave();renderAll();if(mode==='db')return db.collection('meta').doc(id).set(clean(data)).catch(dbErr);return Promise.resolve(ok);}
 function exportData(){var text=JSON.stringify({app:'dialed',version:1,exported:nowLocal(),shots:sorted(),beans:beans,meta:meta},null,2),name='dialed-'+nowLocal().slice(0,10)+'.json';
   if(dl){dl.save({filename:name,data:text}).catch(function(){copyText(text);});return;}
   try{var file=new File([text],name,{type:'application/json'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Dialed Export'}).catch(function(){});return;}
-    var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);toast('Datei gespeichert');}
-  catch(e){copyText(text);}}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Dialed Export'}).catch(function(e){if(!e||e.name!=='AbortError')save();});return;}
+    save();}
+  catch(e){copyText(text);}
+  // Chrome teilt .json oft nicht (NotAllowedError): dann normal herunterladen.
+  function save(){var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);toast('Datei gespeichert');}}
 $('exp').addEventListener('click',exportData);
 function copyText(text){try{navigator.clipboard.writeText(text).then(function(){toast('JSON in die Zwischenablage kopiert');},function(){toast('Export nicht möglich');});}catch(e){toast('Export nicht möglich');}}
 $('impBtn').addEventListener('click',function(){$('imp').click();});$('impBtn2').addEventListener('click',function(){$('imp').click();});
 $('imp').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();
-  r.onload=function(){try{var o=JSON.parse(r.result),ch=Promise.resolve(),n=0;
-    var nb=0;(o.beans||[]).forEach(function(b){if(b&&b.id&&b.name){nb++;ch=ch.then(function(){return putBean(Object.assign({},beanById(b.id)||{},b));});}});
-    if(o.meta)['model','profile'].forEach(function(k){if(o.meta[k]&&typeof o.meta[k]==='object')ch=ch.then(function(){return putMeta(k,o.meta[k]);});});
-    (o.shots||[]).forEach(function(s){if(s&&s.id&&!shots.some(function(x){return x.id===s.id;})){n++;ch=ch.then(function(){return putShot(s);});}});
-    ch.then(function(){toast(n+' Shots und '+nb+' Bohnen importiert');});}catch(e){toast('Die Datei ist kein gültiger Export');}};r.readAsText(f);this.value='';});
+  r.onerror=function(){toast('Die Datei ist nicht lesbar');};
+  r.onload=function(){var o;try{o=JSON.parse(r.result);}catch(e){}
+    if(!isObj(o)||(o.beans!=null&&!Array.isArray(o.beans))||(o.shots!=null&&!Array.isArray(o.shots))||!(o.beans||o.shots||isObj(o.meta))){toast('Die Datei ist kein gültiger Export');return;}
+    var ch=Promise.resolve(),n=0,nb=0,fail=false;bulk=mode!=='db';
+    function add(fn){ch=ch.then(fn).then(function(ok){if(ok===false)fail=true;});}
+    function empty(v){return v==null||(typeof v==='string'&&!v.trim())||(Array.isArray(v)&&!v.length);}
+    (o.beans||[]).forEach(function(b){if(b&&b.id&&b.name){nb++;b=normBean(b);add(function(){
+      var old=beanById(b.id),m=Object.assign({},old||{});Object.keys(b).forEach(function(k){if(!old||!empty(b[k]))m[k]=b[k];});return putBean(m);});}});
+    if(isObj(o.meta))['model','profile'].forEach(function(k){var m=o.meta[k];if(isObj(m)&&Object.keys(m).some(function(x){return !empty(m[x]);}))add(function(){return putMeta(k,m);});});
+    (o.shots||[]).forEach(function(s){if(s&&s.id&&!shots.some(function(x){return x.id===String(s.id);})){n++;add(function(){return putShot(normShot(s));});}});
+    ch.catch(function(){fail=true;}).then(function(){if(bulk){bulk=false;if(!localSave())fail=true;renderAll();}done(!fail,n+' Shots und '+nb+' Bohnen importiert');});};r.readAsText(f);this.value='';});
 
 /* =================== views =================== */
 function showView(v){view=v;window.scrollTo(0,0);
   document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.v===v));});
   ['shot','eval','sim','beans'].forEach(function(k){$('v-'+k).hidden=k!==v;});
+  if(v==='shot'&&!touched&&!editingId)prefill();
   if(v==='eval'){renderHero();drawChart();}
-  if(v==='sim'){if(simN!==shots.length){simFromShot();simN=shots.length;}$('simBean').value=sim.beanId||'';syncSliders();renderSim();}
+  if(v==='sim'){var sg=simSig();if(simN!==sg){simFromShot();simN=sg;}$('simBean').value=sim.beanId||'';syncSliders();renderSim();}
   if(v==='beans')renderProfile();
 }
 document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showView(b.dataset.v);});});
 function renderAll(){
+  if(bulk)return;
   MODEL=null;
   renderBeans();renderTable();
   if(view==='eval'){renderHero();drawChart();}
