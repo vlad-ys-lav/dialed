@@ -418,7 +418,7 @@ def test_zielgroessen_44(app):
       e.scrollIntoView({block:'center',inline:'center'});let r=e.getBoundingClientRect();if(e.closest('.f:not(.plain)')&&e.tagName==='SELECT')r=e.closest('.f').getBoundingClientRect();
       const cs=getComputedStyle(e,'::after');let w=r.width,h=r.height;if(cs.content!=='none'&&cs.position==='absolute'){w=parseFloat(cs.width);h=parseFloat(cs.height);}
       if(e.tagName!=='A'&&(w<43.9||h<43.9))out.push((e.id||e.className||e.textContent)+' '+w.toFixed(0)+'x'+h.toFixed(0));});return [...new Set(out)];}'''
-    open_prep(p); small += p.evaluate(JS); hist(p); small += p.evaluate(JS); tab(p, 'sim'); small += p.evaluate(JS); tab(p, 'beans'); p.click('#beanFormTitle'); small += p.evaluate(JS)
+    open_prep(p); small += p.evaluate(JS); p.click("#timerStart"); small += p.evaluate(JS); p.click("#timerCancel"); hist(p); small += p.evaluate(JS); tab(p, 'sim'); small += p.evaluate(JS); tab(p, 'beans'); p.click('#beanFormTitle'); small += p.evaluate(JS)
     assert small == []
 
 def test_kontrast(app):
@@ -471,3 +471,77 @@ def test_alter_cache_wird_ersetzt(app):
     p = app.open(data([shot(1)])); p.evaluate('caches.open("dialed-v2").then(c=>c.put("./index.html",new Response("alt")))'); reg(p)
     p.wait_for_function('caches.keys().then(k=>k.length===1&&k[0]!=="dialed-v2")')
     assert len(store(p)['shots']) == 1
+
+
+# ---------- Shot-Timer "Pumpe hören" ----------
+def run_detector(p, segs, step=50, jitter=2):
+    """segs: [(Dauer in ms, Pegel in dB)]. Liefert den Endzustand der reinen Erkennungsfunktion."""
+    return p.evaluate('''([segs,step,jit])=>{let st=null,t=1000,i=0;for(const [d,l] of segs)for(const e=t+d;t<e;t+=step)st=PumpEar.step(st,l+jit*Math.sin(i++*2.3),t);return st;}''', [segs, step, jitter])
+
+@pytest.mark.parametrize('name,segs,phase,sec', [
+    ('normal', [(3000, -70), (28000, -45), (3000, -70)], 'done', 28.0),
+    ('kurzer Schlag', [(3000, -70), (200, -30), (3000, -70)], 'wait', None),
+    ('kurze Lücke', [(2000, -70), (10000, -45), (1000, -70), (17000, -45), (3000, -70)], 'done', 28.0),
+    ('Grundrauschen steigt langsam', [(2000, -70), (20000, -66), (20000, -62), (20000, -58)], 'wait', None),
+    ('zu leise', [(2000, -70), (20000, -64)], 'wait', None),
+    ('Pumpe lief schon beim Messen', [(15000, -45), (3000, -70)], 'wait', None),
+    ('danach neuer Shot', [(5000, -45), (8000, -70), (25000, -45), (3000, -70)], 'done', 25.0),
+    ('Stille ohne Signal', [(3000, None), (25000, -45), (3000, None)], 'done', 25.0),
+    ('läuft noch', [(2000, -70), (20000, -45)], 'run', None)])
+def test_pumpenerkennung(app, name, segs, phase, sec):
+    p = app.open(data())
+    st = run_detector(p, [(d, -200 if l is None else l) for d, l in segs])
+    assert st['phase'] == phase
+    if sec: assert (st['end'] - st['start']) / 1000 == pytest.approx(sec, abs=.15)
+
+def test_pegel_nur_tiefes_band(app):
+    p = app.open(data())
+    f = 'hz=>{const n=4096,sr=48000,a=new Float32Array(n).fill(-100);a[Math.round(hz*2*n/sr)]=-20;return PumpEar.level(a,sr/(2*n));}'
+    assert p.evaluate(f, 50) > -25 and p.evaluate(f, 100) > -25 and p.evaluate(f, 1000) < -70
+    assert p.evaluate('Number.isFinite(PumpEar.level(new Float32Array(4096).fill(-Infinity),5.86))')
+
+MIC = '''window.stopped=0;navigator.mediaDevices.getUserMedia=async c=>{window.asked=c;const ac=new AudioContext(),d=ac.createMediaStreamDestination(),o=ac.createOscillator(),h=ac.createOscillator(),g=ac.createGain(),q=ac.createGain();
+ o.frequency.value=100;h.frequency.value=1500;g.gain.value=0;q.gain.value=.05;o.connect(g).connect(d);h.connect(q).connect(d);o.start();h.start();window.pump=v=>{g.gain.value=v;};
+ d.stream.getTracks().forEach(t=>{const s=t.stop.bind(t);t.stop=()=>{stopped++;s();};});return d.stream;};'''
+def test_pumpe_hoeren_von_mikrofon_bis_zeitfeld(app):
+    p = app.open(data([shot(1)]), init=MIC); p.click('#earBtn')
+    p.wait_for_function('document.getElementById("timerMsg").textContent.includes("Warte")')
+    p.wait_for_timeout(500); assert p.input_value('#endTime') == ''
+    p.evaluate('pump(.4)'); p.wait_for_timeout(4000); assert p.is_visible('#timerStop')
+    p.evaluate('pump(0)'); p.wait_for_function('document.getElementById("endTime").value!==""')
+    assert float(p.input_value('#endTime').replace(',', '.')) == pytest.approx(4, abs=.4)
+    assert p.evaluate('stopped') == 1 and p.evaluate('asked.audio.noiseSuppression') is False
+    assert len(store(p)['shots']) == 1
+
+@pytest.mark.parametrize('err,txt', [('NotAllowedError', 'nicht erlaubt'), ('NotFoundError', 'Kein Mikrofon')])
+def test_mikrofon_verweigert(app, err, txt):
+    p = app.open(data(), init='navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException("x","%s"));' % err)
+    p.click('#earBtn'); p.wait_for_function('document.getElementById("timerMsg").textContent.includes("%s")' % txt)
+    assert p.is_visible('#timerStart')
+
+def test_ohne_mikrofon_schnittstelle(app):
+    p = app.open(data(), init='Object.defineProperty(navigator,"mediaDevices",{value:undefined});')
+    p.click('#earBtn'); assert 'nicht verfügbar' in p.inner_text('#timerMsg')
+
+def test_timer_von_hand(app):
+    p = app.open(data(), now='2026-12-21T07:00:00+01:00'); p.click('#timerStart'); p.clock.fast_forward(27500); p.click('#timerStop')
+    assert float(p.input_value('#endTime').replace(',', '.')) == pytest.approx(27.5, abs=1)
+    p.click('#timerStart'); v = p.input_value('#endTime'); p.click('#timerCancel'); assert p.input_value('#endTime') == v
+
+def test_abbrechen_waehrend_erlaubnisfrage(app):
+    p = app.open(data(), init=MIC + 'const g0=navigator.mediaDevices.getUserMedia;navigator.mediaDevices.getUserMedia=c=>new Promise(r=>window.allow=()=>r(g0(c)));')
+    p.click('#earBtn'); p.click('#timerCancel'); p.evaluate('allow()'); p.wait_for_function('stopped===1')
+    assert p.is_visible('#timerStart') and not p.is_visible('#timerCancel')
+
+def test_speichern_stoppt_mikrofon(app):
+    p = app.open(data(), init=MIC); p.click('#earBtn'); p.wait_for_function('document.getElementById("timerMsg").textContent.includes("Warte")')
+    fill(p, dose='18', endTime='28'); p.fill('#yield', '36'); p.click('#saveBtn'); assert p.evaluate('stopped') == 1
+
+def test_aendern_stoppt_timer(app):
+    p = app.open(data([shot(1)])); p.click('#timerStart'); tab(p, 'eval'); p.click('#heroEdit')
+    assert not p.is_visible('#timerStop') and p.input_value('#endTime') == '28'
+
+def test_hintergrund_schaltet_mikrofon_aus(app):
+    p = app.open(data(), init=MIC); p.click('#earBtn'); p.wait_for_function('document.getElementById("timerMsg").textContent.includes("Warte")')
+    p.evaluate('Object.defineProperty(document,"visibilityState",{value:"hidden"});document.dispatchEvent(new Event("visibilitychange"))')
+    assert p.evaluate('stopped') == 1 and p.is_visible('#timerStart')

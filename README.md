@@ -5,6 +5,7 @@ Espresso-Tagebuch mit Simulator. Gebaut für eine Lelit Mara X V2 und eine DF54 
 ## Was die App kann
 
 - **Eintragen:** Shot in drei Schritten erfassen (vor, während, nach dem Shot). Gleiche Reihenfolge wie die Papiervorlage.
+- **Shot-Timer:** Start und Stopp von Hand oder „Pumpe hören“ (Test, an der echten Maschine noch nicht geprüft). Das Mikrofon misst nur den Pegel im tiefen Band (40 bis 220 Hz). Nichts wird aufgenommen oder gespeichert.
 - **Auswertung:** Zeitleiste des Shots, Ratio, Fluss, Temperatur, Empfehlung für den nächsten Shot, Extraktions-Chart.
 - **Simulator:** Regler für Mahlgrad, Input, Output, Temperatur, Shot-Nummer, Aufheizzeit und Röstalter. Ein Modell sagt Zeit und Geschmack voraus. Es startet mit Barista-Wissen und lernt aus jedem Shot.
 - **Bohnen und Profil:** Bohnen-Datenbank und Geschmacksprofil nach Röstgrad, Aufbereitung, Herkunft und Aroma.

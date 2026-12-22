@@ -99,6 +99,10 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 24px}
 .btn.small{padding:8px 14px;font-size:1rem;min-height:44px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 
+.timer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.timer b{font:600 1.6rem/1 var(--cond);min-width:3.6em}
+.timer .hint{flex-basis:100%;font-size:.82rem;color:var(--ink2)}
+
 /* dial hero */
 .dialcard{background:var(--ink);color:#fff;border-radius:28px;padding:18px 18px 16px}
 .dialcard .when{font-size:.86rem;color:#AAB6C1}
@@ -212,6 +216,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
   <div class="group">
    <h2><span class="n">2</span>Während des Shots</h2>
+   <div class="timer">
+    <b id="timerTime" aria-label="Shot-Zeit">0,0 s</b>
+    <button type="button" class="btn sec small" id="timerStart">Start</button>
+    <button type="button" class="btn small" id="timerStop" hidden>Stopp</button>
+    <button type="button" class="btn sec small" id="earBtn">Pumpe hören (Test)</button>
+    <button type="button" class="btn sec small" id="timerCancel" hidden>Abbrechen</button>
+    <span class="hint" id="timerMsg" role="status">Stoppt die Zeit und trägt sie bei „Shot fertig“ ein.</span>
+   </div>
    <div class="fields">
     <div class="f"><label for="firstDrop">Erster Tropfen</label><div class="u"><input id="firstDrop" type="text" inputmode="decimal" placeholder="–"><span class="unit">s</span></div></div>
     <div class="f"><label for="pressure">Druck dabei</label><div class="u"><input id="pressure" type="text" inputmode="decimal" placeholder="–"><span class="unit">bar</span></div></div>
@@ -359,6 +371,34 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 </div></nav>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script>
+/* Pumpe hören: reine Funktionen ohne Mikrofon und ohne DOM, damit sie testbar sind.
+   Annahme: Vibrationspumpe am 50-Hz-Netz, also Brummen bei 50 Hz und Vielfachen. An der echten Maschine ungeprüft. */
+var PumpEar={
+  LO:40, HI:220,                 // Hz, ausgewertetes Band
+  CAL:1000, ON:10, OFF:6,        // ms Grundrauschen messen; dB darüber für Start und Stopp
+  HOLD:300, QUIET:1500,          // ms laut bis Start, ms leise bis Stopp
+  level:function(bins,hzPerBin){ // dB-Spektrum -> Pegel im Band in dB
+    var p=0;for(var i=Math.ceil(PumpEar.LO/hzPerBin);i<=PumpEar.HI/hzPerBin&&i<bins.length;i++)p+=Math.pow(10,bins[i]/10);
+    return Math.max(-120,10*Math.log10(p+1e-12));
+  },
+  step:function(st,db,t){        // (Zustand oder null, Pegel, Zeit in ms) -> neuer Zustand
+    var P=PumpEar;st=st?Object.assign({},st):{phase:'cal',t0:t,cal:[],noise:null,since:null,start:null,end:null,last:t};
+    var dt=t-st.last;st.last=t;db=Math.max(-120,db);
+    if(st.phase==='cal'){
+      st.cal=st.cal.concat(db);
+      if(t-st.t0>=P.CAL){var s=st.cal.slice().sort(function(a,b){return a-b;});st.noise=s[s.length>>1];st.cal=[];st.phase='wait';}
+    }else if(st.phase==='wait'){
+      if(db>st.noise+P.ON){if(st.since==null)st.since=t;if(t-st.since>=P.HOLD){st.phase='run';st.start=st.since;st.since=null;}}
+      else{st.since=null;st.noise+=(db-st.noise)*(1-Math.exp(-dt/(db<st.noise?1000:10000)));}
+    }else if(st.phase==='run'){
+      if(db<st.noise+P.OFF){if(st.since==null)st.since=t;if(t-st.since>=P.QUIET){st.phase='done';st.end=st.since;}}
+      else st.since=null;
+    }
+    return st;
+  }
+};
+</script>
 <script>
 (function(){
 'use strict';
@@ -537,6 +577,7 @@ $('form').addEventListener('submit',function(ev){
   var bad=NUMS.filter(function(k){return s[k]!=null&&(s[k]<LIMITS[k][0]||s[k]>LIMITS[k][1]);})[0];
   if(bad){if($(bad).closest('#prepFields'))setPrepOpen(true);$(bad).focus();toast(document.querySelector('label[for='+bad+']').textContent+': nur '+LIMITS[bad].join(' bis '));return;}
   if(s.firstDrop!=null&&s.firstDrop>s.endTime){$('firstDrop').focus();toast('Erster Tropfen liegt nach „Shot fertig“');return;}
+  if(tm.run||tm.listen){tStop('Timer gestoppt.');tShow(0);}
   var wasEdit=!!editingId;pickedId=s.id;
   putShot(s).then(function(ok){done(ok,wasEdit?'Shot geändert':'Shot gespeichert');});
   prefill();showView('eval');
@@ -544,9 +585,44 @@ $('form').addEventListener('submit',function(ev){
 $('cancelEdit').addEventListener('click',prefill);
 function editShot(id){
   var s=shots.find(function(x){return x.id===id;});if(!s)return;
+  if(tm.run||tm.listen){tStop('Timer gestoppt.');tShow(0);}
   showView('shot');editingId=id;fillForm(s);setPrepOpen(true);
   $('formTitle').textContent='Shot ändern';$('saveBtn').textContent='Änderung speichern';$('cancelEdit').hidden=false;live();window.scrollTo(0,0);
 }
+
+/* ---------- shot timer ---------- */
+var tm={run:false,t0:0,iv:null,ear:null,stream:null,ac:null,tok:0,lock:null};
+function tNow(){return performance.now();}
+function tMsg(t){if($('timerMsg').textContent!==t)$('timerMsg').textContent=t;}
+function tUI(){var busy=tm.run||tm.listen;$('timerStart').hidden=tm.run;$('timerStop').hidden=!tm.run;$('earBtn').hidden=!!busy;$('timerCancel').hidden=!busy;}
+function micOff(){tm.tok++;tm.listen=false;tm.ear=null;if(tm.stream)tm.stream.getTracks().forEach(function(t){t.stop();});tm.stream=null;if(tm.ac)tm.ac.close().catch(function(){});tm.ac=null;}
+function tStop(msg){micOff();clearInterval(tm.iv);tm.iv=null;tm.run=false;if(tm.lock){tm.lock.release().catch(function(){});tm.lock=null;}if(msg)tMsg(msg);tUI();}
+function tShow(ms){$('timerTime').textContent=fmt(Math.max(0,ms)/1000,1)+' s';}
+function tFinish(ms){tStop('Zeit bei „Shot fertig“ eingetragen.');tShow(ms);var el=$('endTime');el.value=inp(Math.round(ms/100)/10);el.dispatchEvent(new Event('input'));}
+function awake(){try{navigator.wakeLock.request('screen').then(function(l){if(tm.iv)tm.lock=l;else l.release();},function(){});}catch(e){}}
+$('timerStart').addEventListener('click',function(){micOff();clearInterval(tm.iv);tm.run=true;tm.t0=tNow();tm.iv=setInterval(function(){tShow(tNow()-tm.t0);},100);awake();touched=true;tMsg('Läuft. Tippe auf Stopp.');tUI();});
+$('timerStop').addEventListener('click',function(){tFinish(tNow()-tm.t0);});
+$('timerCancel').addEventListener('click',function(){tStop('Abgebrochen.');tShow(0);});
+$('earBtn').addEventListener('click',function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){tMsg('Mikrofon hier nicht verfügbar. Nutze Start und Stopp.');return;}
+  micOff();tShow(0);tm.listen=true;var tok=tm.tok;touched=true;tMsg('Erlaube das Mikrofon. Es wird nichts aufgenommen.');tUI();
+  // Ohne diese Abschaltungen filtert das Handy das Brummen als Störgeräusch weg.
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
+    if(tok!==tm.tok){s.getTracks().forEach(function(t){t.stop();});return;}
+    tm.stream=s;tm.ac=new (window.AudioContext||window.webkitAudioContext)();tm.ac.resume();
+    var an=tm.ac.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;an.minDecibels=-120;tm.ac.createMediaStreamSource(s).connect(an);
+    var bins=new Float32Array(an.frequencyBinCount),hz=tm.ac.sampleRate/an.fftSize,begin=tNow();awake();
+    tm.iv=setInterval(function(){
+      var t=tNow();if(t-begin<300)return; // Puffer des Analysers füllen
+      an.getFloatFrequencyData(bins);var e=tm.ear=PumpEar.step(tm.ear,PumpEar.level(bins,hz),t);
+      if(e.phase==='cal')tMsg('Messe Grundrauschen. Bitte kurz leise.');
+      else if(e.phase==='wait'){tMsg('Warte auf die Pumpe. Handy nah an die Maschine, Mühle aus.');if(t-begin>180000)tStop('Keine Pumpe gehört. Mikrofon ist aus.');}
+      else if(e.phase==='run'){if(!tm.run){tm.run=true;tm.t0=e.start;tMsg('Pumpe läuft. Stoppt von selbst oder mit Stopp.');tUI();}tShow(t-tm.t0);}
+      else tFinish(e.end-e.start);
+    },50);
+  }).catch(function(e){if(tok!==tm.tok)return;var n=e&&e.name;tStop(n==='NotAllowedError'?'Mikrofon nicht erlaubt. Ändere das in den Website-Einstellungen von Chrome oder nutze Start und Stopp.':n==='NotFoundError'?'Kein Mikrofon gefunden. Nutze Start und Stopp.':'Mikrofon geht gerade nicht. Nutze Start und Stopp.');});
+});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&tm.stream){if(tm.run){micOff();clearInterval(tm.iv);tm.iv=setInterval(function(){tShow(tNow()-tm.t0);},100);tMsg('Mikrofon ist aus. Tippe auf Stopp.');tUI();}else tStop('Mikrofon ist aus, weil die App im Hintergrund war.');}});
 
 /* ---------- shot strip (SVG) ---------- */
 function stripSVG(firstDrop,endTime,yieldG,pressure,opts){
